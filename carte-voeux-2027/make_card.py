@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v22raw')
+OUT = os.path.join(BASE, 'frames_v23raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
@@ -109,7 +109,7 @@ f_kick = ImageFont.truetype(FD + 'Inter-SemiBold.otf', 28 * SS)
 f_year = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 205 * SS)
 f_line = ImageFont.truetype(FD + 'Inter-Medium.otf', 28 * SS)
 f_end = ImageFont.truetype(FD + 'InterDisplay-Bold.otf', 58 * SS)
-kicker = sprite('MEILLEURS VŒUX', ImageFont.truetype(FD + 'Inter-Bold.otf', 28 * SS), RED, spacing=12 * SS)
+kicker = sprite('MEILLEURS VŒUX', f_kick, YELLOW, spacing=12 * SS)
 DIG = '2027'
 dsp = [sprite(ch, f_year, WHITE) for ch in DIG]
 adv = [f_year.getlength(ch) for ch in DIG]
