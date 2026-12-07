@@ -3,18 +3,18 @@ Pictogramme -> fusée -> feu d'artifice qui révèle 2027, guirlande lumineuse, 
 équipe de la charte, final : le pictogramme dessiné en étincelles, puis logo rouge + « La force du collectif »."""
 import math, os, sys, random
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v17raw')
+OUT = os.path.join(BASE, 'frames_v18raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 10.05
+T_TOTAL = 10.95
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -337,7 +337,7 @@ def fireworks(t):
 
 TXT_OUT = 99.0
 T0 = 0.0
-END_T = 5.0
+END_T = 5.9
 
 
 # ================= v16 main scene: hanging baubles =================
@@ -355,7 +355,7 @@ BR = 80
 BALLS = []
 for i, (ch, cy) in enumerate(zip('2027', (292, 336, 304, 326))):
     BALLS.append(dict(ch=ch, ax=540 + (i - 1.5) * 210, cy=cy, t0=0.12 + 0.16 * i, ph=i * 1.7))
-def make_ball(ch, L):
+def make_ball(ch, L, digit=True):
     # layer centred on the anchor (top of string, placed at y=0); side big enough to rotate
     side = int(2 * (L + BR + 40) * SS)
     im = Image.new('RGBA', (side, side), (0, 0, 0, 0)); dd = ImageDraw.Draw(im)
@@ -380,12 +380,43 @@ def make_ball(ch, L):
     ImageDraw.Draw(hl).ellipse([*P(-BR * 0.62, L - BR * 0.78), *P(-BR * 0.18, L - BR * 0.42)], fill=(255, 255, 255, 120))
     hl = hl.filter(ImageFilter.GaussianBlur(5 * SS)); im.alpha_composite(hl)
     # digit
+    if not digit: return im
     sp = sprite(ch, f_ball, WHITE)
     im.alpha_composite(sp, (int(c - sp.width / 2), int(c + L * SS - sp.height / 2 + 3 * SS)))
     return im
 for b in BALLS:
     b['L'] = b['cy']            # anchor at y=0
     b['im'] = make_ball(b['ch'], b['L'])
+# last bauble: 6 rolls to 7 like a combination-lock wheel
+LB = BALLS[3]
+LB['base'] = make_ball('7', LB['L'], digit=False)
+ROLL_A, ROLL_B = 1.85, 2.75
+def roll_ease(q):
+    if q < 0.75: return eio(q / 0.75) * 1.06
+    return 1 + 0.06 * math.cos((q - 0.75) / 0.25 * math.pi) * (1 - (q - 0.75) / 0.25) if q < 1 else 1.0
+DG = {ch: sprite(ch, f_ball, WHITE) for ch in '67'}
+_side = LB['base'].width; _c = _side / 2
+ROLL_MASK = Image.new('L', (_side, _side), 0)
+ImageDraw.Draw(ROLL_MASK).ellipse([_c - (BR - 5) * SS, _c + (LB['L'] - BR + 5) * SS, _c + (BR - 5) * SS, _c + (LB['L'] + BR - 5) * SS], fill=255)
+def rolled_ball(q):
+    im = LB['base'].copy()
+    lay = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    span = 1.18 * BR * SS
+    ccy = _c + LB['L'] * SS + 3 * SS
+    for ch, pos in (('6', -q), ('7', 1 - q)):
+        a = pos * 1.25                      # angle on the wheel (rad)
+        if abs(a) >= 1.45: continue
+        sp = DG[ch]
+        k = max(0.05, math.cos(a))
+        spr = sp.resize((sp.width, max(1, int(sp.height * k))), Image.BICUBIC)
+        spr = faded(spr, 0.35 + 0.65 * k)
+        y = ccy + math.sin(a) * span
+        lay.alpha_composite(spr, (int(_c - spr.width / 2), int(y - spr.height / 2)))
+    lay.putalpha(ImageChops.multiply(lay.getchannel('A'), ROLL_MASK))
+    im.alpha_composite(lay)
+    # wheel shading at top/bottom while it turns
+    return im
+
 
 # falling golden stars / dots
 srng = random.Random(9)
@@ -425,7 +456,12 @@ def render(t):
         dy = -(b['L'] + BR + 40) * (1 - eob(p, 1.6))
         amp = 1.2 + 3.2 * math.exp(-max(0, tt - 0.5) * 1.4)
         ang = amp * math.sin(2.1 * tt + b['ph']) * prog(tt, 0.35, 0.8)
-        im = b['im'].rotate(ang, resample=Image.BICUBIC)
+        if b is LB:
+            q = prog(t, ROLL_A, ROLL_B)
+            src = b['im'] if q >= 1 else rolled_ball(roll_ease(q) if q > 0 else 0.0)
+        else:
+            src = b['im']
+        im = src.rotate(ang, resample=Image.BICUBIC)
         img.alpha_composite(im, (int(b['ax'] * SS - im.width / 2), int(dy * SS - im.height / 2)))
         # little glint when it lands
         g = tt - 0.75
@@ -434,11 +470,16 @@ def render(t):
             star(d, gx, gy, 20 * math.sin(math.pi * g / 0.5), (255, 255, 255, 240))
     d = ImageDraw.Draw(img)
     # texts
-    p = eoc(prog(t, 1.05, 1.5))
+    # click sparkle when the 7 locks in
+    g2 = t - (ROLL_A + 0.68)
+    if 0 < g2 < 0.55:
+        for kx, ky, kr in ((LB['ax'] + 70, LB['cy'] - 70, 26), (LB['ax'] - 78, LB['cy'] - 40, 16), (LB['ax'] + 86, LB['cy'] + 30, 14)):
+            star(d, kx, ky, kr * math.sin(math.pi * g2 / 0.55), (0xE0, 0xAE, 0x44, 255))
+    p = eoc(prog(t, 2.35, 2.8))
     if p > 0:
         img.alpha_composite(faded(kick16, p), (int((SW - kick16.width) / 2), int((K16_Y + (1 - p) * 12) * SS - kick16.height / 2)))
     for j, sp in enumerate(line_sp):
-        p = eoc(prog(t, 1.25 + j * 0.13, 1.8 + j * 0.13))
+        p = eoc(prog(t, 2.55 + j * 0.13, 3.1 + j * 0.13))
         if p > 0:
             img.alpha_composite(faded(sp, p), (int((SW - sp.width) / 2), int((L16_Y[j] + (1 - p) * 12) * SS - sp.height / 2)))
     # team
