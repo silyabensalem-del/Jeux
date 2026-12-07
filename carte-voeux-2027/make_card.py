@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v19raw')
+OUT = os.path.join(BASE, 'frames_v20raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 13.05
+T_TOTAL = 12.15
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -243,7 +243,7 @@ def make_burst(t, x, y, size, cols, n):
 make_burst(BURST1[2], BURST1[0], BURST1[1], 560, (GOLD, WHITE), 190)
 BURSTS[0]['rocket'] = False
 tb, side = 3.6, 0
-while tb < 7.35:
+while tb < 6.45:
     x = frng.uniform(95, 245) if side == 0 else frng.uniform(835, 985)
     make_burst(tb, x, frng.uniform(240, 560), frng.uniform(300, 380), frng.choice(FW_SETS), frng.randint(95, 120))
     tb += frng.uniform(0.42, 0.62); side = 1 - side if frng.random() < 0.85 else side
@@ -336,8 +336,8 @@ def fireworks(t):
 
 TXT_OUT = 99.0
 T0 = 2.05
-END_T = 7.6
-ROLL_A, ROLL_B = 3.75, 4.65
+END_T = 6.7
+ROLL_A, ROLL_B = 3.15, 3.6
 def roll_ease(q):
     if q < 0.75: return eio(q / 0.75) * 1.06
     return 1 + 0.06 * math.cos((q - 0.75) / 0.25 * math.pi) * (1 - (q - 0.75) / 0.25) if q < 1 else 1.0
@@ -400,15 +400,15 @@ def render(t):
         spr = faded(scaled(base, k), min(1, p * 2) * fo)
         im_y = YEAR_CY * SS + 3 * SS * math.sin(2 * math.pi * 0.5 * t + i * 0.8) * prog(t, 3.6, 4.2)
         img.alpha_composite(spr, (int(dcx[i] - spr.width / 2), int(im_y - spr.height / 2)))
-    g2 = t - (ROLL_A + 0.68)
+    g2 = t - (ROLL_A + 0.34)
     if 0 < g2 < 0.55:
         for kx, ky, kr in ((dcx[3] / SS + 80, YEAR_CY - 95, 26), (dcx[3] / SS - 70, YEAR_CY - 80, 15), (dcx[3] / SS + 95, YEAR_CY + 40, 14)):
             star(d, kx, ky, kr * math.sin(math.pi * g2 / 0.55), GOLD + (255,))
-    p = eoc(prog(t, 4.55, 5.0)) * fo
+    p = eoc(prog(t, 3.5, 3.95)) * fo
     if p > 0:
         img.alpha_composite(faded(kicker, p), (int((SW - kicker.width) / 2), int((KICK_Y + (1 - p) * 12) * SS - kicker.height / 2)))
     for j, sp in enumerate(lines):
-        p = eoc(prog(t, 4.75 + j * 0.13, 5.35 + j * 0.13)) * fo
+        p = eoc(prog(t, 3.7 + j * 0.13, 4.3 + j * 0.13)) * fo
         if p > 0:
             img.alpha_composite(faded(sp, p * 0.92), (int((SW - sp.width) / 2), int((LINE_Y[j] + (1 - p) * 12) * SS - sp.height / 2)))
 
