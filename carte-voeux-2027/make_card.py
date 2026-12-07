@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v24raw')
+OUT = os.path.join(BASE, 'frames_v25raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 10.0
+T_TOTAL = 11.05
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -48,10 +48,10 @@ logo_src = Image.open(os.path.join(IMG, '3.png')).convert('RGBA')
 la = np.array(logo_src); la[:262, :213, 3] = 0
 logo_col = Image.fromarray(la)
 P_CX, P_CY, P_R, P_r, P_HEAD, P_LEGS = 123, 82, 77, 45, 36, 158
-END_W = 600
+END_W = 680
 es = END_W / logo_col.width
 END = dict(img=logo_col.resize((int(END_W * SS), int(logo_col.height * es * SS)), Image.LANCZOS),
-           x=(W - END_W) / 2, y=262)
+           x=W / 2 - 547 * END_W / 1079, y=H / 2 - 216.5 * END_W / 1079)
 END.update(pcx=END['x'] + P_CX * es, pcy=END['y'] + P_CY * es, pr=P_R * es)
 
 def draw_picto(img, cx, cy, R, arms, legs, head, color, alpha=255):
@@ -113,8 +113,8 @@ kicker = sprite('MEILLEURS VŒUX', f_kick, YELLOW, spacing=12 * SS)
 DIG = '2027'
 dsp = [sprite(ch, f_year, WHITE) for ch in DIG]
 adv = [f_year.getlength(ch) for ch in DIG]
-lines = [sprite('Que 2027 soit une année riche en projets,', f_line, WHITE),
-         sprite('en réussites et en belles collaborations\u202f!', f_line, WHITE)]
+lines = [sprite('Que 2027 soit une année riche', f_line, WHITE),
+         sprite('en projets et en réussites\u202f!', f_line, WHITE)]
 f_end1 = ImageFont.truetype(FD + 'Inter-Bold.otf', 30 * SS)
 f_end2 = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 132 * SS)
 end_l1 = sprite('LA FORCE DU', f_end1, RED, spacing=11 * SS)
@@ -428,7 +428,7 @@ def render(t):
         ImageDraw.Draw(img).ellipse([(W / 2 - rr) * SS, (330 - rr) * SS, (W / 2 + rr) * SS, (330 + rr) * SS], fill=WHITE)
     return img.convert('RGB').resize((W, H), Image.LANCZOS)
 
-EP_R, EP_CX, EP_CY = 135, W / 2, 345
+EP_R, EP_CX, EP_CY = 165, W / 2, H / 2 - 0.79 * 165
 NAME_W = 380
 _k = NAME_W / 577 * SS
 _na = np.array(logo_src.crop((225, 80, 802, 245)))      # rows 0..164 = logo y 80..244
@@ -458,17 +458,21 @@ def render_end(t):
         rr = eio(prog(lp, 0, 0.75)) * math.hypot(W, H) * 0.8
         if rr > 0:
             m = Image.new('L', (SW, SH), 0)
-            cx0, cy0 = EP_CX, EP_CY + 0.79 * EP_R
+            cx0, cy0 = END['pcx'], END['pcy'] + 0.79 * END['pr']
             ImageDraw.Draw(m).ellipse([(cx0 - rr) * SS, (cy0 - rr) * SS, (cx0 + rr) * SS, (cy0 + rr) * SS], fill=255)
             img.paste(SKY, (0, 0), m)
-    # official name under the pictogram
-    p = eoc(prog(lt, 1.25, 1.85)) * (1 - prog(lp, 0, 0.3))
-    if p > 0:
-        img.alpha_composite(faded(NAME, p), (int((SW - NAME.width) / 2), int((NAME_Y + (1 - p) * 14) * SS)))
+    # big pictogram settles into the real logo, then the wordmark wipes in
+    mv = eio(prog(lt, 1.45, 2.1))
+    w = eoc(prog(lt, 1.95, 2.6))
+    fo = 1 - prog(lp, 0, 0.3)
+    if w > 0 and fo > 0:
+        li = END['img']; lw = int(li.width * w)
+        if lw > 0: img.alpha_composite(faded(li.crop((0, 0, lw, li.height)), fo), (int(END['x'] * SS), int(END['y'] * SS)))
     col = lerpc(RED, WHITE, eio(prog(lp, 0.1, 0.6)))
     sk = 1 - eic(prog(lp, 0.6, 1.0))
     if sk > 0.02:
-        draw_picto(img, EP_CX, EP_CY - 40 * (1 - sk), EP_R * sk, arms, legs, head, col)
+        pcx, pcy, pr = lerp(EP_CX, END['pcx'], mv), lerp(EP_CY, END['pcy'], mv), lerp(EP_R, END['pr'], mv)
+        draw_picto(img, pcx, pcy - 30 * (1 - sk), pr * sk, arms, legs, head, col)
     return img.convert('RGB').resize((W, H), Image.LANCZOS)
     w = eoc(prog(lt, 1.95, 2.6))
     if w > 0:
