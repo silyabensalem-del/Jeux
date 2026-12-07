@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v15raw')
+OUT = os.path.join(BASE, 'frames_v16raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 12.15
+T_TOTAL = 10.05
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -335,61 +335,121 @@ def fireworks(t):
     return out.resize((SW, SH), Image.BILINEAR)
 
 TXT_OUT = 99.0
-T0 = 2.05
-END_T = 6.7
+T0 = 0.0
+END_T = 5.0
+
+
+# ================= v16 main scene: hanging baubles =================
+CREAM_A, CREAM_B = np.array((0xFF, 0xF8, 0xEE)), np.array((0xFB, 0xE7, 0xD0))
+_yy, _xx = np.mgrid[0:H, 0:W]
+_r = np.clip(np.hypot(_xx - W / 2, _yy - H * 0.42) / (W * 0.78), 0, 1) ** 1.6
+_bg = CREAM_A[None, None] * (1 - _r[..., None]) + CREAM_B[None, None] * _r[..., None]
+BG = Image.fromarray(_bg.astype(np.uint8)).resize((SW, SH), Image.BICUBIC).convert('RGBA')
+
+DARKRED = (0xB8, 0x26, 0x22)
+CAPC, CAPD = (0xE9, 0xB9, 0x4F), (0xB9, 0x86, 0x2C)
+STRC = (0xC9, 0xA4, 0x5C)
+f_ball = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 104 * SS)
+BR = 80
+BALLS = []
+for i, (ch, cy) in enumerate(zip('2027', (292, 336, 304, 326))):
+    BALLS.append(dict(ch=ch, ax=540 + (i - 1.5) * 210, cy=cy, t0=0.12 + 0.16 * i, ph=i * 1.7))
+def make_ball(ch, L):
+    # layer centred on the anchor (top of string, placed at y=0); side big enough to rotate
+    side = int(2 * (L + BR + 40) * SS)
+    im = Image.new('RGBA', (side, side), (0, 0, 0, 0)); dd = ImageDraw.Draw(im)
+    c = side / 2
+    def P(x, y): return (c + x * SS, c + y * SS)
+    dd.line([P(0, -L - 900 if False else -L), P(0, L - BR - 14)], fill=STRC + (255,), width=int(2 * SS))
+    # loop + cap
+    dd.ellipse([*P(-9, L - BR - 30), *P(9, L - BR - 12)], outline=CAPD + (255,), width=int(3 * SS))
+    dd.rounded_rectangle([*P(-24, L - BR - 16), *P(24, L - BR + 8)], radius=5 * SS, fill=CAPC + (255,))
+    for k in range(-18, 20, 9):
+        dd.line([P(k, L - BR - 14), P(k, L - BR + 6)], fill=CAPD + (255,), width=int(2 * SS))
+    # ball with shading
+    dd.ellipse([*P(-BR, L - BR), *P(BR, L + BR)], fill=DARKRED + (255,))
+    sh = Image.new('L', im.size, 0); ImageDraw.Draw(sh).ellipse([*P(-BR + 2, L - BR + 2), *P(BR - 14, L + BR - 16)], fill=255)
+    sh = sh.filter(ImageFilter.GaussianBlur(9 * SS))
+    clip = Image.new('L', im.size, 0); ImageDraw.Draw(clip).ellipse([*P(-BR, L - BR), *P(BR, L + BR)], fill=255)
+    from PIL import ImageChops
+    sh = ImageChops.multiply(sh, clip)
+    redl = Image.new('RGBA', im.size, RED + (255,)); redl.putalpha(sh); im.alpha_composite(redl)
+    # highlight
+    hl = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(hl).ellipse([*P(-BR * 0.62, L - BR * 0.78), *P(-BR * 0.18, L - BR * 0.42)], fill=(255, 255, 255, 120))
+    hl = hl.filter(ImageFilter.GaussianBlur(5 * SS)); im.alpha_composite(hl)
+    # digit
+    sp = sprite(ch, f_ball, WHITE)
+    im.alpha_composite(sp, (int(c - sp.width / 2), int(c + L * SS - sp.height / 2 + 3 * SS)))
+    return im
+for b in BALLS:
+    b['L'] = b['cy']            # anchor at y=0
+    b['im'] = make_ball(b['ch'], b['L'])
+
+# falling golden stars / dots
+srng = random.Random(9)
+FALL = []
+for k in range(60):
+    FALL.append(dict(x=srng.uniform(20, W - 20), y0=srng.uniform(-H, H), v=srng.uniform(28, 60),
+                     r=srng.uniform(5, 13), c=srng.choice([GOLD, GOLD, YELLOW, (0xE9, 0xB9, 0x4F), PINK, GREEN, ORANGE]),
+                     ph=srng.uniform(0, 6.28), star=srng.random() < 0.6, sw=srng.uniform(6, 18)))
+def draw_fall(d, t, a=1.0):
+    for f in FALL:
+        y = (f['y0'] + f['v'] * t) % (H + 60) - 30
+        x = f['x'] + f['sw'] * math.sin(t * 0.8 + f['ph'])
+        tw = 0.65 + 0.35 * math.sin(t * 3.2 + f['ph'] * 3)
+        al = int(255 * a * (0.55 + 0.45 * tw))
+        if f['star']:
+            star(d, x, y, f['r'] * tw, f['c'] + (al,))
+        else:
+            rr = f['r'] * 0.32
+            d.ellipse([(x - rr) * SS, (y - rr) * SS, (x + rr) * SS, (y + rr) * SS], fill=f['c'] + (al,))
+
+line_sp = [sprite('Que 2027 soit une année riche en projets,', f_line, BLUE),
+           sprite('en réussites et en belles collaborations !', f_line, BLUE)]
+kick16 = sprite('MEILLEURS VŒUX', f_kick, RED, spacing=12 * SS)
+K16_Y, L16_Y = 478, (536, 576)
 
 def render(t):
     if t >= END_T + 0.55:
         return render_end(t)
-    img = Image.new('RGBA', (SW, SH), WHITE + (255,))
-    img = SKY.copy()
+    img = BG.copy()
     d = ImageDraw.Draw(img)
-
-    draw_garland(img, t)
-    fw = fireworks(t)
-    if fw is not None: img.alpha_composite(fw)
-
-    # opening rocket
-    if T0 <= t < BURST1[2]:
-        q = eoc(prog(t, T0, BURST1[2]))
-        cx = PI_CX + 10 * math.sin(q * 3.0)
-        cy = lerp(H * 0.86, BURST1[1], q)
-        for s_ in range(10):
-            a_ = int(210 * (1 - s_ / 10))
-            rr_ = 4.5 - s_ * 0.3
-            d.ellipse([(cx - rr_) * SS, (cy + s_ * 13 - rr_) * SS, (cx + rr_) * SS, (cy + s_ * 13 + rr_) * SS], fill=(255, 230, 190, a_))
-        d.ellipse([(cx - 6) * SS, (cy - 6) * SS, (cx + 6) * SS, (cy + 6) * SS], fill=(255, 250, 235, 255))
-
-    # texts (revealed by the first burst)
-    fo = 1 - eoc(prog(t, TXT_OUT, TXT_OUT + 0.45))
-    for i, sp in enumerate(dsp):
-        p = prog(t, 2.72 + abs(i - 1.5) * 0.1, 2.72 + abs(i - 1.5) * 0.1 + 0.6)
-        if p <= 0 or fo <= 0: continue
-        k = 0.55 + 0.45 * eob(p, 1.8)
-        spr = faded(scaled(sp, k), min(1, p * 2) * fo)
-        im_y = YEAR_CY * SS + 3 * SS * math.sin(2 * math.pi * 0.5 * t + i * 0.8) * prog(t, 3.6, 4.2)
-        img.alpha_composite(spr, (int(dcx[i] - spr.width / 2), int(im_y - spr.height / 2)))
-    p = eoc(prog(t, 3.0, 3.6)) * fo
+    draw_fall(d, t, eoc(prog(t, 0.0, 0.6)))
+    # baubles drop in with a springy bounce, then swing gently
+    for b in BALLS:
+        tt = t - b['t0']
+        if tt <= 0: continue
+        p = prog(tt, 0, 0.75)
+        dy = -(b['L'] + BR + 40) * (1 - eob(p, 1.6))
+        amp = 1.2 + 3.2 * math.exp(-max(0, tt - 0.5) * 1.4)
+        ang = amp * math.sin(2.1 * tt + b['ph']) * prog(tt, 0.35, 0.8)
+        im = b['im'].rotate(ang, resample=Image.BICUBIC)
+        img.alpha_composite(im, (int(b['ax'] * SS - im.width / 2), int(dy * SS - im.height / 2)))
+        # little glint when it lands
+        g = tt - 0.75
+        if 0 < g < 0.5:
+            gx = b['ax'] + 52 + 0 * g; gy = b['cy'] - 60 + dy
+            star(d, gx, gy, 20 * math.sin(math.pi * g / 0.5), (255, 255, 255, 240))
+    d = ImageDraw.Draw(img)
+    # texts
+    p = eoc(prog(t, 1.05, 1.5))
     if p > 0:
-        img.alpha_composite(faded(kicker, p), (int((SW - kicker.width) / 2), int((KICK_Y + (1 - p) * 12) * SS - kicker.height / 2)))
-    for j, sp in enumerate(lines):
-        p = eoc(prog(t, 3.45 + j * 0.13, 4.05 + j * 0.13)) * fo
+        img.alpha_composite(faded(kick16, p), (int((SW - kick16.width) / 2), int((K16_Y + (1 - p) * 12) * SS - kick16.height / 2)))
+    for j, sp in enumerate(line_sp):
+        p = eoc(prog(t, 1.25 + j * 0.13, 1.8 + j * 0.13))
         if p > 0:
-            img.alpha_composite(faded(sp, p * 0.92), (int((SW - sp.width) / 2), int((LINE_Y[j] + (1 - p) * 12) * SS - sp.height / 2)))
-
+            img.alpha_composite(faded(sp, p), (int((SW - sp.width) / 2), int((L16_Y[j] + (1 - p) * 12) * SS - sp.height / 2)))
     # team
-    p_in = eoc(prog(t, 2.9, 3.8))
+    p_in = eoc(prog(t, 0.7, 1.5))
     if p_in > 0:
         off = (1 - p_in) * (CROWD_H + 30) + 3 * math.sin(2 * math.pi * 0.45 * t) * p_in
         img.alpha_composite(crowd_s, (int(CROWD_X * SS), int((CROWD_Y + off) * SS)))
-
-    draw_confetti(d, t)
-
     # white iris to the end card
     p = prog(t, END_T, END_T + 0.55)
     if p > 0:
         rr = eio(p) * math.hypot(W, H) * 0.56
-        ImageDraw.Draw(img).ellipse([(W / 2 - rr) * SS, (330 - rr) * SS, (W / 2 + rr) * SS, (330 + rr) * SS], fill=WHITE)
+        ImageDraw.Draw(img).ellipse([(W / 2 - rr) * SS, (420 - rr) * SS, (W / 2 + rr) * SS, (420 + rr) * SS], fill=WHITE)
     return img.convert('RGB').resize((W, H), Image.LANCZOS)
 
 def render_end(t):
