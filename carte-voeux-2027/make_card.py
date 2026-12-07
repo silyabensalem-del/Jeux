@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v11raw')
+OUT = os.path.join(BASE, 'frames_v13raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 11.3
+T_TOTAL = 11.8
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -386,7 +386,7 @@ def render_end(t):
         img.alpha_composite(faded(end_txt, p), (int((SW - end_txt.width) / 2), int((680 + (1 - p) * 16) * SS - end_txt.height / 2)))
     out = img.convert('RGB').resize((W, H), Image.LANCZOS)
     f = prog(t, T_TOTAL - 0.45, T_TOTAL)
-    if f > 0:
+    if False:
         out = Image.blend(out, Image.new('RGB', out.size, WHITE), eio(f))
     return out
 
