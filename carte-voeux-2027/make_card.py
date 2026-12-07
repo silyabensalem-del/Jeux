@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v16raw')
+OUT = os.path.join(BASE, 'frames_v17raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
@@ -135,7 +135,7 @@ def make_hl():
     dd = ImageDraw.Draw(im); hr = random.Random(5)
     top = [(x, 10 + hr.uniform(-3, 3)) for x in np.linspace(0, HL_W, 14)]
     bot = [(x, 10 + HL_H + hr.uniform(-3, 3)) for x in np.linspace(HL_W, 0, 14)]
-    dd.polygon([(x * SS, y * SS) for x, y in top + bot], fill=YELLOW + (255,))
+    dd.polygon([(x * SS, y * SS) for x, y in top + bot], fill=(0xF6, 0xD9, 0x8E, 255))
     return im.rotate(-1.6, resample=Image.BICUBIC, expand=True)
 HL = make_hl()
 # soft bokeh decor for the end card
@@ -149,9 +149,10 @@ def make_bokeh():
     return im.filter(ImageFilter.GaussianBlur(6)).resize((SW, SH), Image.BICUBIC)
 BOKEH = make_bokeh()
 sp_off = [ (f_end2.getbbox(ch)[1] - E2_TOP) for ch in E2 ]
-STARS = [(165, 360, 22, GOLD, 0.0), (925, 380, 26, YELLOW, 0.15), (225, 600, 14, PINK, 0.3), (860, 590, 16, GREEN, 0.45),
-         (185, 820, 18, ORANGE, 0.6), (900, 800, 22, GOLD, 0.75), (540, 175, 16, YELLOW, 0.9), (380, 900, 12, PINK, 1.0),
-         (700, 905, 14, GOLD, 1.1), (60, 480, 10, GREEN, 1.2), (1020, 500, 12, PINK, 1.3)]
+GOLDS = (0xE0, 0xAE, 0x44)
+STARS = [(165, 360, 22, GOLDS, 0.0), (925, 380, 26, GOLDS, 0.15), (225, 600, 14, GOLDS, 0.3), (860, 590, 16, GOLDS, 0.45),
+         (185, 820, 18, GOLDS, 0.6), (900, 800, 22, GOLDS, 0.75), (540, 175, 16, GOLDS, 0.9), (380, 900, 12, GOLDS, 1.0),
+         (700, 905, 14, GOLDS, 1.1), (60, 480, 10, GOLDS, 1.2), (1020, 500, 12, GOLDS, 1.3)]
 def star(d, x, y, r, col):
     pts = []
     for k in range(8):
@@ -206,7 +207,7 @@ CONF = []
 for k in range(95):
     CONF.append(dict(t0=rng.uniform(2.9, 10.4), x=rng.uniform(10, W - 10), v=rng.uniform(70, 125),
                      sw=rng.uniform(8, 26), sf=rng.uniform(0.5, 1.3), ph=rng.uniform(0, 6.28),
-                     c=rng.choice(BRAND + [GOLD, GOLD, WHITE]), kind=rng.choice(['r', 'r', 'r', 'c']),
+                     c=rng.choice([(0xE9, 0xB9, 0x4F), (0xF2, 0xC9, 0x6B), (0xD9, 0xA4, 0x3A), RED]), kind=rng.choice(['r', 'r', 'r', 'c']),
                      s=rng.uniform(5, 10), rot=rng.uniform(0, 360), rv=rng.uniform(-220, 220), fl=rng.uniform(2, 5)))
 def draw_confetti(d, t, sel=lambda c: True, fade=1.0):
     for c in CONF:
@@ -391,7 +392,7 @@ srng = random.Random(9)
 FALL = []
 for k in range(60):
     FALL.append(dict(x=srng.uniform(20, W - 20), y0=srng.uniform(-H, H), v=srng.uniform(28, 60),
-                     r=srng.uniform(5, 13), c=srng.choice([GOLD, GOLD, YELLOW, (0xE9, 0xB9, 0x4F), PINK, GREEN, ORANGE]),
+                     r=srng.uniform(5, 13), c=srng.choice([(0xE9, 0xB9, 0x4F), (0xF2, 0xC9, 0x6B), (0xD9, 0xA4, 0x3A)]),
                      ph=srng.uniform(0, 6.28), star=srng.random() < 0.6, sw=srng.uniform(6, 18)))
 def draw_fall(d, t, a=1.0):
     for f in FALL:
@@ -407,7 +408,7 @@ def draw_fall(d, t, a=1.0):
 
 line_sp = [sprite('Que 2027 soit une année riche en projets,', f_line, BLUE),
            sprite('en réussites et en belles collaborations !', f_line, BLUE)]
-kick16 = sprite('MEILLEURS VŒUX', f_kick, RED, spacing=12 * SS)
+kick16 = sprite('MEILLEURS VŒUX', f_kick, (0xC9, 0x96, 0x2E), spacing=12 * SS)
 K16_Y, L16_Y = 478, (536, 576)
 
 def render(t):
