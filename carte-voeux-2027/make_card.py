@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v13raw')
+OUT = os.path.join(BASE, 'frames_v14raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 11.8
+T_TOTAL = 12.95
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -292,42 +292,30 @@ def fireworks(t):
     return out.resize((SW, SH), Image.BILINEAR)
 
 TXT_OUT = 99.0
+T0 = 1.9
 END_T = 8.1
 
 def render(t):
     if t >= END_T + 0.55:
         return render_end(t)
     img = Image.new('RGBA', (SW, SH), WHITE + (255,))
-    # night sky opens from the pictogram
-    p = eio(prog(t, 1.3, 2.25))
-    if p >= 1:
-        img = SKY.copy()
-    elif p > 0:
-        rr = p * math.hypot(W, H) * 0.75
-        m = Image.new('L', (SW, SH), 0)
-        cx0, cy0 = PIC_MID
-        ImageDraw.Draw(m).ellipse([(cx0 - rr) * SS, (cy0 - rr) * SS, (cx0 + rr) * SS, (cy0 + rr) * SS], fill=255)
-        img.paste(SKY, (0, 0), m)
+    img = SKY.copy()
     d = ImageDraw.Draw(img)
 
     draw_garland(img, t)
     fw = fireworks(t)
     if fw is not None: img.alpha_composite(fw)
 
-    # pictogram: draws, turns white, becomes a rocket
-    if t < BURST1[2]:
-        arms = eio(prog(t, 0.30, 0.95)); legs = eio(prog(t, 0.60, 1.25))
-        head = eob(prog(t, 0.05, 0.55), 2.2)
-        col = lerpc(RED, WHITE, eio(prog(t, 1.45, 1.9)))
-        q = eic(prog(t, 2.05, BURST1[2]))
-        cx = PI_CX
-        cy = lerp(PI_CY, BURST1[1] - 6, q)
-        R = lerp(PI_R, 9, eio(prog(t, 1.95, BURST1[2])))
-        if q > 0:   # rocket trail
-            for s_ in range(8):
-                a = int(200 * (1 - s_ / 8) * min(1, q * 4))
-                d.ellipse([(cx - 3) * SS, (cy + 30 + s_ * 12 - 3) * SS, (cx + 3) * SS, (cy + 30 + s_ * 12 + 3) * SS], fill=(255, 230, 190, a))
-        draw_picto(img, cx, cy, R, arms, legs, head, col)
+    # opening rocket
+    if T0 <= t < BURST1[2]:
+        q = eoc(prog(t, T0, BURST1[2]))
+        cx = PI_CX + 10 * math.sin(q * 3.0)
+        cy = lerp(H * 0.86, BURST1[1], q)
+        for s_ in range(10):
+            a_ = int(210 * (1 - s_ / 10))
+            rr_ = 4.5 - s_ * 0.3
+            d.ellipse([(cx - rr_) * SS, (cy + s_ * 13 - rr_) * SS, (cx + rr_) * SS, (cy + s_ * 13 + rr_) * SS], fill=(255, 230, 190, a_))
+        d.ellipse([(cx - 6) * SS, (cy - 6) * SS, (cx + 6) * SS, (cy + 6) * SS], fill=(255, 250, 235, 255))
 
     # texts (revealed by the first burst)
     fo = 1 - eoc(prog(t, TXT_OUT, TXT_OUT + 0.45))
@@ -367,21 +355,22 @@ def render_end(t):
     d = ImageDraw.Draw(img)
     # soft confetti on the end card too
     draw_confetti(d, t - (END_T - 4.15), fade=0.9 * (1 - prog(t, T_TOTAL - 0.6, T_TOTAL - 0.2)))
-    arms = eio(prog(lt, 0.10, 0.60)); legs = eio(prog(lt, 0.30, 0.80))
-    head = eob(prog(lt, 0.0, 0.40), 2.2)
-    draw_picto(img, END['pcx'], END['pcy'], END['pr'], arms, legs, head, RED)
-    w = eoc(prog(lt, 0.55, 1.2))
+    arms = eio(prog(lt, 0.30, 0.95)); legs = eio(prog(lt, 0.60, 1.25))
+    head = eob(prog(lt, 0.05, 0.55), 2.2)
+    mv = eio(prog(lt, 1.45, 2.1))
+    draw_picto(img, lerp(PI_CX, END['pcx'], mv), lerp(PI_CY, END['pcy'], mv), lerp(PI_R, END['pr'], mv), arms, legs, head, RED)
+    w = eoc(prog(lt, 1.95, 2.6))
     if w > 0:
         li = END['img']; lw = int(li.width * w)
         if lw > 0: img.alpha_composite(li.crop((0, 0, lw, li.height)), (int(END['x'] * SS), int(END['y'] * SS)))
     BW, BH, GAP = 300, 7, 6
     seg = (BW - GAP * 5) / 6
     for i, c in enumerate([RED, ORANGE, YELLOW, GREEN, PINK, BLUE]):
-        p = eoc(prog(lt, 1.0 + i * 0.06, 1.35 + i * 0.06))
+        p = eoc(prog(lt, 2.4 + i * 0.06, 2.75 + i * 0.06))
         if p <= 0: continue
         x0 = W / 2 - BW / 2 + i * (seg + GAP)
         d.rounded_rectangle([x0 * SS, (598 - BH / 2) * SS, (x0 + seg * p) * SS, (598 + BH / 2) * SS], radius=BH / 2 * SS, fill=c)
-    p = eoc(prog(lt, 1.2, 1.8))
+    p = eoc(prog(lt, 2.6, 3.2))
     if p > 0:
         img.alpha_composite(faded(end_txt, p), (int((SW - end_txt.width) / 2), int((680 + (1 - p) * 16) * SS - end_txt.height / 2)))
     out = img.convert('RGB').resize((W, H), Image.LANCZOS)
