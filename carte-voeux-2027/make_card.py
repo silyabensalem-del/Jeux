@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v21raw')
+OUT = os.path.join(BASE, 'frames_v22raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 12.15
+T_TOTAL = 9.55
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -436,8 +436,9 @@ def render_end(t):
     draw_confetti(d, t - (END_T - 4.15), fade=0.6)
     arms = eio(prog(lt, 0.30, 0.95)); legs = eio(prog(lt, 0.60, 1.25))
     head = eob(prog(lt, 0.05, 0.55), 2.2)
-    mv = eio(prog(lt, 1.45, 2.1))
+    mv = 0.0
     draw_picto(img, lerp(PI_CX, END['pcx'], mv), lerp(PI_CY, END['pcy'], mv), lerp(PI_R, END['pr'], mv), arms, legs, head, RED)
+    return img.convert('RGB').resize((W, H), Image.LANCZOS)   # v22: end on the big red pictogram
     w = eoc(prog(lt, 1.95, 2.6))
     if w > 0:
         li = END['img']; lw = int(li.width * w)
