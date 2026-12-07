@@ -1,4 +1,4 @@
-"""Carte de voeux EDLC 2027 - v4 : format carré, personnages animés individuellement."""
+"""Carte de voeux EDLC 2027 - v5 : personnages vectoriels articulés."""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -6,14 +6,14 @@ from PIL import Image, ImageDraw, ImageFont
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
 SEG = os.path.join(BASE, 'seg')
-OUT = os.path.join(BASE, 'frames_v4')
+OUT = os.path.join(BASE, 'frames_v5')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 9.6
+T_TOTAL = 10.5
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -68,74 +68,7 @@ def draw_picto(layer, cx, cy, R, arms, legs, head, color):
         d.ellipse([cx - h, cy - h, cx + h, cy + h], fill=255)
     layer.paste(Image.new('RGBA', layer.size, color + (255,)), (0, 0), m)
 
-# ---------- characters (one layer each) ----------
-NAMES = ['blue', 'yellow', 'green', 'orange', 'pink', 'red']
-ORDER = [int(k) for k in np.load(os.path.join(SEG, 'order.npy'))]   # back -> front
-CROWD_W = 790
-SRC_W, SRC_H = 495, 271
-cscale = CROWD_W / SRC_W
-CROWD_H = round(SRC_H * cscale)
-CROWD_X, CROWD_Y = (W - CROWD_W) / 2, H - CROWD_H + 4
-PADS = 70 * SS
-chars = []
-for k, nm in enumerate(NAMES):
-    im = Image.open(os.path.join(SEG, f'char_{k}_{nm}.png')).convert('RGBA')
-    im = im.resize((round(SRC_W * cscale * SS), round(SRC_H * cscale * SS)), Image.LANCZOS)
-    arr = np.array(im)
-    arr = np.concatenate([arr, np.repeat(arr[-1:], PADS, axis=0)], axis=0)   # legs continue below
-    sp = Image.fromarray(arr)
-    x0, y0, x1, y1 = sp.getbbox()
-    sp = sp.crop((x0, y0, x1, y1))
-    # pivot: bottom-centre of the visible body (at the original image bottom line)
-    chars.append(dict(sp=sp, ox=x0, oy=y0, piv=(sp.width / 2, im.height - y0)))
-LEFT2RIGHT = [0, 1, 2, 3, 4, 5]
-
-HOLD_T0, CYCLE = 4.3, 2.45
-def char_pose(k, t):
-    """returns dy (px, up negative), rotation (deg), squash (sy)"""
-    # entry: pop up from behind the hill, staggered left->right
-    i = LEFT2RIGHT.index(k)
-    pe = prog(t, 3.05 + i * 0.1, 3.05 + i * 0.1 + 0.75)
-    dy = (1 - eob(pe, 1.6)) * (CROWD_H * 0.9)
-    rot, sy = 0.0, 1.0
-    if t > HOLD_T0:
-        ph = (t - HOLD_T0) % CYCLE
-        cyc = int((t - HOLD_T0) // CYCLE)
-        # hops: cascade left->right, the 2nd cycle everyone together then a cheer
-        st = i * 0.13 if cyc % 2 == 0 else 0.0
-        hp = (ph - st) / 0.55
-        if 0 <= hp <= 1:
-            dy -= 32 * math.sin(math.pi * hp) ** 1.15
-            # squash on take-off and landing
-            if hp < 0.15: sy = 1 - 0.07 * math.sin(math.pi * hp / 0.15)
-            elif hp > 0.85: sy = 1 - 0.07 * math.sin(math.pi * (hp - 0.85) / 0.15)
-            else: sy = 1.03
-            rot = (4 if i % 2 else -4) * math.sin(math.pi * hp)
-        if cyc % 2 == 1:   # after the group jump: a little side-to-side dance
-            dp = (ph - 0.7) / 1.4
-            if 0 <= dp <= 1:
-                rot += 5 * math.sin(2 * math.pi * dp * 2) * math.sin(math.pi * dp) * (1 if i % 2 else -1)
-    return dy, rot, sy
-
-def draw_char(img, k, t):
-    c = chars[k]
-    dy, rot, sy = char_pose(k, t)
-    sp = c['sp']
-    px, py = c['piv']
-    if abs(sy - 1) > 0.002:
-        nh = max(1, round(sp.height * sy))
-        sx = 1 / math.sqrt(sy)
-        nw = max(1, round(sp.width * sx))
-        sp = sp.resize((nw, nh), Image.BILINEAR)
-        px, py = px * nw / c['sp'].width, py * sy
-    if abs(rot) > 0.05:
-        sp2 = sp.rotate(rot, resample=Image.BICUBIC, center=(px, py), expand=False)
-    else:
-        sp2 = sp
-    # place so the pivot lands where it is in the rest pose
-    rest_px = CROWD_X * SS + c['ox'] + c['piv'][0]
-    rest_py = CROWD_Y * SS + c['oy'] + c['piv'][1]
-    img.alpha_composite(sp2, (int(rest_px - px), int(rest_py - py + dy * SS)))
+import rig
 
 # ---------- text ----------
 def sprite(txt, font, color, spacing=0):
@@ -209,10 +142,7 @@ def render(t):
         hcy += (1 - p) * 520
         d.ellipse([(hcx - rx) * SS, (hcy - ry) * SS, (hcx + rx) * SS, (hcy + ry) * SS], fill=WHITE)
     if t > 3.0:
-        cl = Image.new('RGBA', (SW, SH), (0, 0, 0, 0))
-        for k in ORDER:
-            draw_char(cl, k, t)
-        img.alpha_composite(cl)
+        rig.draw_crowd(img, t, SS, H)
 
     arms = eio(prog(t, 0.30, 0.95))
     legs = eio(prog(t, 0.60, 1.25))
@@ -263,7 +193,7 @@ def render(t):
 if __name__ == '__main__':
     if len(sys.argv) > 1:
         for ts in sys.argv[1:]:
-            render(float(ts)).save(os.path.join(BASE, f'v4_{ts}.png'))
+            render(float(ts)).save(os.path.join(BASE, f'v5_{ts}.png'))
     else:
         for i in range(N):
             render(i / FPS).save(os.path.join(OUT, f'f{i:04d}.png'))
