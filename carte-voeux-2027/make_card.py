@@ -1,17 +1,19 @@
-"""Carte de voeux EDLC 2027 - v3 : portrait 4:5, texte complet, personnages animés (la ola)."""
+"""Carte de voeux EDLC 2027 - v4 : format carré, personnages animés individuellement."""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v3')
+SEG = os.path.join(BASE, 'seg')
+OUT = os.path.join(BASE, 'frames_v4')
 os.makedirs(OUT, exist_ok=True)
 
-W, H, SS = 1080, 1350, 2
+W = H = 1080
+SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 11.0
+T_TOTAL = 9.6
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -19,11 +21,10 @@ BLUE, GREEN, PINK = (0x26, 0x40, 0x8F), (0x36, 0xB9, 0x95), (0xF5, 0x97, 0xB8)
 WHITE = (255, 255, 255)
 
 FD = '/usr/share/fonts/opentype/inter/'
-f_year = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 250 * SS)
-f_kick = ImageFont.truetype(FD + 'Inter-SemiBold.otf', 30 * SS)
-f_p1 = ImageFont.truetype(FD + 'Inter-SemiBold.otf', 31 * SS)
-f_p2 = ImageFont.truetype(FD + 'Inter-Regular.otf', 29 * SS)
-f_sig = ImageFont.truetype(FD + 'InterDisplay-Bold.otf', 40 * SS)
+f_year = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 190 * SS)
+f_kick = ImageFont.truetype(FD + 'Inter-SemiBold.otf', 27 * SS)
+f_p2 = ImageFont.truetype(FD + 'Inter-Medium.otf', 27 * SS)
+f_sig = ImageFont.truetype(FD + 'InterDisplay-Bold.otf', 36 * SS)
 
 def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
 def prog(t, a, b): return clamp((t - a) / (b - a))
@@ -34,16 +35,14 @@ def eob(x, s=1.70158): return 1 + (s + 1) * (x - 1) ** 3 + s * (x - 1) ** 2
 def lerp(a, b, x): return a + (b - a) * x
 def lerpc(c1, c2, x): return tuple(int(round(lerp(a, b, x))) for a, b in zip(c1, c2))
 
-# ---------- logo (white, pictogram redrawn as vector) ----------
+# ---------- logo ----------
 logo = Image.open(os.path.join(IMG, '3.png')).convert('RGBA')
-la = np.array(logo)
-la[..., :3] = 255
-la[:262, :213, 3] = 0
+la = np.array(logo); la[..., :3] = 255; la[:262, :213, 3] = 0
 logo = Image.fromarray(la)
-LOGO_W = 340
+LOGO_W = 300
 ls = LOGO_W / logo.width
 LOGO_H = round(logo.height * ls)
-LOGO_X, LOGO_Y = (W - LOGO_W) / 2, 62
+LOGO_X, LOGO_Y = (W - LOGO_W) / 2, 42
 logo_s = logo.resize((LOGO_W * SS, LOGO_H * SS), Image.LANCZOS)
 
 P_CX, P_CY, P_R, P_r, P_HEAD, P_LEGS = 123, 82, 77, 45, 36, 158
@@ -69,73 +68,108 @@ def draw_picto(layer, cx, cy, R, arms, legs, head, color):
         d.ellipse([cx - h, cy - h, cx + h, cy + h], fill=255)
     layer.paste(Image.new('RGBA', layer.size, color + (255,)), (0, 0), m)
 
-# ---------- characters ----------
-crowd = Image.open(os.path.join(IMG, '4.png')).convert('RGBA')
-CROWD_W = 780
-CROWD_H = round(crowd.height * CROWD_W / crowd.width)
-CROWD_X, CROWD_Y = (W - CROWD_W) / 2, H - CROWD_H + 6
-cs = np.array(crowd.resize((CROWD_W * SS, CROWD_H * SS), Image.LANCZOS))
-PAD = 80 * SS   # bottom padding (edge replicated) so lifted columns never leave a gap
-crowd_arr = np.concatenate([cs, np.repeat(cs[-1:], PAD, axis=0)], axis=0)
-CH, CWs = crowd_arr.shape[:2]
-rows = np.arange(CH)[:, None]
-cols = np.arange(CWs)[None, :]
+# ---------- characters (one layer each) ----------
+NAMES = ['blue', 'yellow', 'green', 'orange', 'pink', 'red']
+ORDER = [int(k) for k in np.load(os.path.join(SEG, 'order.npy'))]   # back -> front
+CROWD_W = 790
+SRC_W, SRC_H = 495, 271
+cscale = CROWD_W / SRC_W
+CROWD_H = round(SRC_H * cscale)
+CROWD_X, CROWD_Y = (W - CROWD_W) / 2, H - CROWD_H + 4
+PADS = 70 * SS
+chars = []
+for k, nm in enumerate(NAMES):
+    im = Image.open(os.path.join(SEG, f'char_{k}_{nm}.png')).convert('RGBA')
+    im = im.resize((round(SRC_W * cscale * SS), round(SRC_H * cscale * SS)), Image.LANCZOS)
+    arr = np.array(im)
+    arr = np.concatenate([arr, np.repeat(arr[-1:], PADS, axis=0)], axis=0)   # legs continue below
+    sp = Image.fromarray(arr)
+    x0, y0, x1, y1 = sp.getbbox()
+    sp = sp.crop((x0, y0, x1, y1))
+    # pivot: bottom-centre of the visible body (at the original image bottom line)
+    chars.append(dict(sp=sp, ox=x0, oy=y0, piv=(sp.width / 2, im.height - y0)))
+LEFT2RIGHT = [0, 1, 2, 3, 4, 5]
 
-def crowd_frame(t):
-    """returns RGBA sprite with 'la ola' applied: a smooth bump lifting each character in turn"""
-    lift = np.zeros(CWs)
-    xs = np.arange(CWs) / SS
-    OLA_T0, OLA_P, OLA_D = 4.55, 2.6, 1.5
-    if t > OLA_T0:
-        ph = (t - OLA_T0) % OLA_P
-        if ph < OLA_D:
-            c = lerp(-170, CROWD_W + 170, ph / OLA_D)
-            lift = 30 * np.exp(-((xs - c) ** 2) / (2 * 78 ** 2))
-    shift = (lift * SS).astype(int)
-    src = rows + shift[None, :]
-    valid = src < CH
-    out = crowd_arr[np.clip(src, 0, CH - 1), np.broadcast_to(cols, src.shape)]
-    out[~valid] = 0
-    return Image.fromarray(out)
+HOLD_T0, CYCLE = 4.3, 2.45
+def char_pose(k, t):
+    """returns dy (px, up negative), rotation (deg), squash (sy)"""
+    # entry: pop up from behind the hill, staggered left->right
+    i = LEFT2RIGHT.index(k)
+    pe = prog(t, 3.05 + i * 0.1, 3.05 + i * 0.1 + 0.75)
+    dy = (1 - eob(pe, 1.6)) * (CROWD_H * 0.9)
+    rot, sy = 0.0, 1.0
+    if t > HOLD_T0:
+        ph = (t - HOLD_T0) % CYCLE
+        cyc = int((t - HOLD_T0) // CYCLE)
+        # hops: cascade left->right, the 2nd cycle everyone together then a cheer
+        st = i * 0.13 if cyc % 2 == 0 else 0.0
+        hp = (ph - st) / 0.55
+        if 0 <= hp <= 1:
+            dy -= 32 * math.sin(math.pi * hp) ** 1.15
+            # squash on take-off and landing
+            if hp < 0.15: sy = 1 - 0.07 * math.sin(math.pi * hp / 0.15)
+            elif hp > 0.85: sy = 1 - 0.07 * math.sin(math.pi * (hp - 0.85) / 0.15)
+            else: sy = 1.03
+            rot = (4 if i % 2 else -4) * math.sin(math.pi * hp)
+        if cyc % 2 == 1:   # after the group jump: a little side-to-side dance
+            dp = (ph - 0.7) / 1.4
+            if 0 <= dp <= 1:
+                rot += 5 * math.sin(2 * math.pi * dp * 2) * math.sin(math.pi * dp) * (1 if i % 2 else -1)
+    return dy, rot, sy
+
+def draw_char(img, k, t):
+    c = chars[k]
+    dy, rot, sy = char_pose(k, t)
+    sp = c['sp']
+    px, py = c['piv']
+    if abs(sy - 1) > 0.002:
+        nh = max(1, round(sp.height * sy))
+        sx = 1 / math.sqrt(sy)
+        nw = max(1, round(sp.width * sx))
+        sp = sp.resize((nw, nh), Image.BILINEAR)
+        px, py = px * nw / c['sp'].width, py * sy
+    if abs(rot) > 0.05:
+        sp2 = sp.rotate(rot, resample=Image.BICUBIC, center=(px, py), expand=False)
+    else:
+        sp2 = sp
+    # place so the pivot lands where it is in the rest pose
+    rest_px = CROWD_X * SS + c['ox'] + c['piv'][0]
+    rest_py = CROWD_Y * SS + c['oy'] + c['piv'][1]
+    img.alpha_composite(sp2, (int(rest_px - px), int(rest_py - py + dy * SS)))
 
 # ---------- text ----------
 def sprite(txt, font, color, spacing=0):
-    widths = [font.getlength(c) for c in txt]
+    widths = [font.getlength(ch) for ch in txt]
     tw = int(sum(widths) + spacing * (len(txt) - 1)) + 8
     asc, desc = font.getmetrics()
     im = Image.new('RGBA', (tw, asc + desc + 8), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     if spacing:
         x = 4
-        for c, w in zip(txt, widths):
-            d.text((x, 4), c, font=font, fill=color + (255,)); x += w + spacing
+        for ch, w in zip(txt, widths):
+            d.text((x, 4), ch, font=font, fill=color + (255,)); x += w + spacing
     else:
         d.text((4, 4), txt, font=font, fill=color + (255,))
     return im.crop(im.getbbox())
 
-NNBSP = ' '
-kicker = sprite('MEILLEURS VŒUX', f_kick, WHITE, spacing=11 * SS)
-TEXT = [  # (sprite, centre y, start time, alpha)
-    (sprite('Toute l’équipe d’Entrepreneurs de la Cité vous adresse', f_p1, WHITE), 652, 3.55, 1.0),
-    (sprite('ses meilleurs vœux pour cette nouvelle année' + NNBSP + '!', f_p1, WHITE), 694, 3.67, 1.0),
-    (sprite('Que 2027 soit une année riche en projets,', f_p2, WHITE), 768, 3.95, 0.86),
-    (sprite('en réussites et en belles collaborations.', f_p2, WHITE), 808, 4.07, 0.86),
+kicker = sprite('MEILLEURS VŒUX', f_kick, WHITE, spacing=10 * SS)
+TEXT = [
+    (sprite('Que 2027 soit une année riche en projets,', f_p2, WHITE), 452, 3.5, 0.92),
+    (sprite('en réussites et en belles collaborations.', f_p2, WHITE), 489, 3.62, 0.92),
+    (sprite('La force du collectif', f_sig, YELLOW), 550, 3.95, 1.0),
 ]
-SIG = sprite('La force du collectif', f_sig, YELLOW)
-SIG_Y, SIG_T = 884, 4.35
-
 DIG = '2027'
-dsp = [sprite(c, f_year, WHITE) for c in DIG]
-adv = [f_year.getlength(c) for c in DIG]
-trk = -4 * SS
-YEAR_CY = 425
+dsp = [sprite(ch, f_year, WHITE) for ch in DIG]
+adv = [f_year.getlength(ch) for ch in DIG]
+trk = -3 * SS
+YEAR_CY = 300
 dh = max(s.height for s in dsp)
 ytop = YEAR_CY * SS - dh // 2
 tot = sum(adv) + trk * 3
 dxs, x = [], SW / 2 - tot / 2
-for i, c in enumerate(DIG):
-    dxs.append(x + f_year.getbbox(c)[0]); x += adv[i] + trk
-KICK_Y, BAR_Y = 268, 572
+for i, ch in enumerate(DIG):
+    dxs.append(x + f_year.getbbox(ch)[0]); x += adv[i] + trk
+KICK_Y, BAR_Y = 196, 400
 
 def faded(sp, a):
     s = sp.copy(); s.putalpha(s.getchannel('A').point(lambda v: int(v * a))); return s
@@ -143,11 +177,12 @@ def faded(sp, a):
 IRIS = [YELLOW, ORANGE, PINK, GREEN, RED, BLUE]
 IRIS_T0, IRIS_STEP, IRIS_DUR = 1.30, 0.11, 0.95
 RMAX = math.hypot(W, H) * 0.62
-DECO = [  # cx, cy, R, r, colour, start angle, deg/s, appear time
-    (W + 40, -40, 290, 198, GREEN, 90, 5, 2.75),
-    (-50, H - 330, 230, 156, ORANGE, 270, 5, 2.9),
-    (W + 10, 600, 92, 60, PINK, 180, -7, 3.05),
-    (70, 190, 52, 33, YELLOW, 0, -8, 3.15)]
+DECO = [
+    (W + 40, -40, 250, 170, GREEN, 90, 5, 2.75),
+    (-30, 470, 120, 80, ORANGE, 270, 6, 2.9),
+    (W + 10, 420, 80, 52, PINK, 180, -7, 3.05),
+    (70, 150, 46, 29, YELLOW, 0, -8, 3.15)]
+HILL = (W / 2, H + 420, 900, 420 + H - 600)   # cx, cy, rx, ry  -> top at y=600
 
 def render(t):
     img = Image.new('RGBA', (SW, SH), WHITE + (255,))
@@ -158,8 +193,6 @@ def render(t):
         if p <= 0: continue
         rr = eio(p) * RMAX
         d.ellipse([(cx0 - rr) * SS, (cy0 - rr) * SS, (cx0 + rr) * SS, (cy0 + rr) * SS], fill=col)
-
-    deco = Image.new('L', (SW, SH), 0)
     for (ax, ay, R, r, col, a0, spd, ts) in DECO:
         p = eoc(prog(t, ts, ts + 0.9))
         if p <= 0: continue
@@ -169,19 +202,18 @@ def render(t):
         md.pieslice([(ax - r) * SS, (ay - r) * SS, (ax + r) * SS, (ay + r) * SS], ang - 2, ang + e + 2, fill=0)
         img.paste(Image.new('RGBA', (SW, SH), col + (255,)), (0, 0), m)
 
-    # white hill (brand arc) behind the characters
-    p = eoc(prog(t, 3.0, 3.9))
+    # white hill + characters (clipped to the hill so they pop out from behind it)
+    p = eoc(prog(t, 2.85, 3.6))
     if p > 0:
-        hcx, hcy, rx, ry = W / 2, H + 300, 920, 300 + H - 918
-        hcy += (1 - p) * (ry + 20 - 300)
+        hcx, hcy, rx, ry = HILL
+        hcy += (1 - p) * 520
         d.ellipse([(hcx - rx) * SS, (hcy - ry) * SS, (hcx + rx) * SS, (hcy + ry) * SS], fill=WHITE)
-    # characters: rise in, then la ola
-    p = prog(t, 3.2, 4.25)
-    if p > 0:
-        y = CROWD_Y + (1 - eob(p, 1.2)) * (CROWD_H + 40)
-        img.alpha_composite(crowd_frame(t), (int(CROWD_X * SS), int(y * SS)))
+    if t > 3.0:
+        cl = Image.new('RGBA', (SW, SH), (0, 0, 0, 0))
+        for k in ORDER:
+            draw_char(cl, k, t)
+        img.alpha_composite(cl)
 
-    # pictogram (intro kept), turns white, travels into the logo
     arms = eio(prog(t, 0.30, 0.95))
     legs = eio(prog(t, 0.60, 1.25))
     head = eob(prog(t, 0.05, 0.55), 2.2)
@@ -196,7 +228,6 @@ def render(t):
         lw = int(logo_s.width * w)
         if lw > 0:
             img.alpha_composite(logo_s.crop((0, 0, lw, logo_s.height)), (int(LOGO_X * SS), int(LOGO_Y * SS)))
-
     p = eoc(prog(t, 2.45, 3.1))
     if p > 0:
         img.alpha_composite(faded(kicker, p), (int((SW - kicker.width) / 2),
@@ -209,7 +240,7 @@ def render(t):
         vis = int(clip - y)
         if vis > 0:
             img.alpha_composite(sp.crop((0, 0, sp.width, min(sp.height, vis))), (int(dxs[i]), y))
-    BW, BH, GAP = 330, 8, 6
+    BW, BH, GAP = 300, 7, 6
     seg = (BW - GAP * 5) / 6
     for i, c in enumerate([RED, ORANGE, YELLOW, GREEN, PINK, WHITE]):
         p = eoc(prog(t, 3.15 + i * 0.07, 3.5 + i * 0.07))
@@ -217,7 +248,7 @@ def render(t):
         x0 = W / 2 - BW / 2 + i * (seg + GAP)
         d.rounded_rectangle([x0 * SS, (BAR_Y - BH / 2) * SS, (x0 + seg * p) * SS, (BAR_Y + BH / 2) * SS],
                             radius=BH / 2 * SS, fill=c)
-    for sp, yy, t0, al in TEXT + [(SIG, SIG_Y, SIG_T, 1.0)]:
+    for sp, yy, t0, al in TEXT:
         p = eoc(prog(t, t0, t0 + 0.6))
         if p <= 0: continue
         img.alpha_composite(faded(sp, p * al), (int((SW - sp.width) / 2),
@@ -232,7 +263,7 @@ def render(t):
 if __name__ == '__main__':
     if len(sys.argv) > 1:
         for ts in sys.argv[1:]:
-            render(float(ts)).save(os.path.join(BASE, f'v3_{ts}.png'))
+            render(float(ts)).save(os.path.join(BASE, f'v4_{ts}.png'))
     else:
         for i in range(N):
             render(i / FPS).save(os.path.join(OUT, f'f{i:04d}.png'))
