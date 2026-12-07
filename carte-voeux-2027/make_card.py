@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v14raw')
+OUT = os.path.join(BASE, 'frames_v15raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 12.95
+T_TOTAL = 12.15
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -51,7 +51,7 @@ P_CX, P_CY, P_R, P_r, P_HEAD, P_LEGS = 123, 82, 77, 45, 36, 158
 END_W = 600
 es = END_W / logo_col.width
 END = dict(img=logo_col.resize((int(END_W * SS), int(logo_col.height * es * SS)), Image.LANCZOS),
-           x=(W - END_W) / 2, y=300)
+           x=(W - END_W) / 2, y=262)
 END.update(pcx=END['x'] + P_CX * es, pcy=END['y'] + P_CY * es, pr=P_R * es)
 
 def draw_picto(img, cx, cy, R, arms, legs, head, color, alpha=255):
@@ -114,8 +114,51 @@ DIG = '2027'
 dsp = [sprite(ch, f_year, WHITE) for ch in DIG]
 adv = [f_year.getlength(ch) for ch in DIG]
 lines = [sprite('Que 2027 soit une année riche en projets,', f_line, WHITE),
-         sprite('en réussites et en belles collaborations.', f_line, WHITE)]
-end_txt = sprite('La force du collectif', f_end, BLUE)
+         sprite('en réussites et en belles collaborations\u202f!', f_line, WHITE)]
+f_end1 = ImageFont.truetype(FD + 'Inter-Bold.otf', 30 * SS)
+f_end2 = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 132 * SS)
+end_l1 = sprite('LA FORCE DU', f_end1, RED, spacing=11 * SS)
+E2 = 'collectif'
+e2_sp = [sprite(ch, f_end2, BLUE) for ch in E2]
+e2_adv = [f_end2.getlength(ch) for ch in E2]
+e2_trk = -3 * SS
+e2_tot = sum(e2_adv) + e2_trk * (len(E2) - 1)
+e2_x, _x = [], SW / 2 - e2_tot / 2
+for i, ch in enumerate(E2):
+    e2_x.append(_x + f_end2.getbbox(ch)[0]); _x += e2_adv[i] + e2_trk
+E2_TOP = f_end2.getbbox('collectif')[1]
+L1_Y, E2_BASE_Y = 605, 650          # top of line 1 / top of the big word box
+# highlighter stroke behind 'collectif'
+HL_W, HL_H = e2_tot / SS + 60, 46
+def make_hl():
+    im = Image.new('RGBA', (int(HL_W * SS), int((HL_H + 20) * SS)), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(im); hr = random.Random(5)
+    top = [(x, 10 + hr.uniform(-3, 3)) for x in np.linspace(0, HL_W, 14)]
+    bot = [(x, 10 + HL_H + hr.uniform(-3, 3)) for x in np.linspace(HL_W, 0, 14)]
+    dd.polygon([(x * SS, y * SS) for x, y in top + bot], fill=YELLOW + (255,))
+    return im.rotate(-1.6, resample=Image.BICUBIC, expand=True)
+HL = make_hl()
+# soft bokeh decor for the end card
+def make_bokeh():
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(im)
+    for (x, y, r, c, a) in [(90, 140, 42, YELLOW, 60), (985, 190, 34, PINK, 60), (170, 960, 38, GREEN, 45),
+                            (950, 930, 46, ORANGE, 45), (960, 610, 20, BLUE, 35), (95, 640, 18, RED, 40),
+                            (330, 90, 14, GREEN, 45), (760, 1010, 16, YELLOW, 60), (560, 1000, 12, PINK, 50),
+                            (720, 70, 12, ORANGE, 45)]:
+        dd.ellipse([x - r, y - r, x + r, y + r], fill=c + (a,))
+    return im.filter(ImageFilter.GaussianBlur(6)).resize((SW, SH), Image.BICUBIC)
+BOKEH = make_bokeh()
+sp_off = [ (f_end2.getbbox(ch)[1] - E2_TOP) for ch in E2 ]
+STARS = [(165, 360, 22, GOLD, 0.0), (925, 380, 26, YELLOW, 0.15), (225, 600, 14, PINK, 0.3), (860, 590, 16, GREEN, 0.45),
+         (185, 820, 18, ORANGE, 0.6), (900, 800, 22, GOLD, 0.75), (540, 175, 16, YELLOW, 0.9), (380, 900, 12, PINK, 1.0),
+         (700, 905, 14, GOLD, 1.1), (60, 480, 10, GREEN, 1.2), (1020, 500, 12, PINK, 1.3)]
+def star(d, x, y, r, col):
+    pts = []
+    for k in range(8):
+        a = k * math.pi / 4 - math.pi / 2
+        rr = r if k % 2 == 0 else r * 0.26
+        pts.append(((x + rr * math.cos(a)) * SS, (y + rr * math.sin(a)) * SS))
+    d.polygon(pts, fill=col)
 KICK_Y, YEAR_CY, LINE_Y = 236, 368, (504, 544)
 trk = -4 * SS
 tot = sum(adv) + trk * 3
@@ -200,7 +243,7 @@ def make_burst(t, x, y, size, cols, n):
 make_burst(BURST1[2], BURST1[0], BURST1[1], 560, (GOLD, WHITE), 190)
 BURSTS[0]['rocket'] = False
 tb, side = 3.6, 0
-while tb < 7.75:
+while tb < 6.45:
     x = frng.uniform(95, 245) if side == 0 else frng.uniform(835, 985)
     make_burst(tb, x, frng.uniform(240, 560), frng.uniform(300, 380), frng.choice(FW_SETS), frng.randint(95, 120))
     tb += frng.uniform(0.42, 0.62); side = 1 - side if frng.random() < 0.85 else side
@@ -292,8 +335,8 @@ def fireworks(t):
     return out.resize((SW, SH), Image.BILINEAR)
 
 TXT_OUT = 99.0
-T0 = 1.9
-END_T = 8.1
+T0 = 2.05
+END_T = 6.7
 
 def render(t):
     if t >= END_T + 0.55:
@@ -354,7 +397,7 @@ def render_end(t):
     img = Image.new('RGBA', (SW, SH), WHITE + (255,))
     d = ImageDraw.Draw(img)
     # soft confetti on the end card too
-    draw_confetti(d, t - (END_T - 4.15), fade=0.9 * (1 - prog(t, T_TOTAL - 0.6, T_TOTAL - 0.2)))
+    draw_confetti(d, t - (END_T - 4.15), fade=0.6)
     arms = eio(prog(lt, 0.30, 0.95)); legs = eio(prog(lt, 0.60, 1.25))
     head = eob(prog(lt, 0.05, 0.55), 2.2)
     mv = eio(prog(lt, 1.45, 2.1))
@@ -363,16 +406,31 @@ def render_end(t):
     if w > 0:
         li = END['img']; lw = int(li.width * w)
         if lw > 0: img.alpha_composite(li.crop((0, 0, lw, li.height)), (int(END['x'] * SS), int(END['y'] * SS)))
-    BW, BH, GAP = 300, 7, 6
-    seg = (BW - GAP * 5) / 6
-    for i, c in enumerate([RED, ORANGE, YELLOW, GREEN, PINK, BLUE]):
-        p = eoc(prog(lt, 2.4 + i * 0.06, 2.75 + i * 0.06))
-        if p <= 0: continue
-        x0 = W / 2 - BW / 2 + i * (seg + GAP)
-        d.rounded_rectangle([x0 * SS, (598 - BH / 2) * SS, (x0 + seg * p) * SS, (598 + BH / 2) * SS], radius=BH / 2 * SS, fill=c)
-    p = eoc(prog(lt, 2.6, 3.2))
+    # line 1: small spaced caps
+    p = eoc(prog(lt, 2.45, 2.95))
     if p > 0:
-        img.alpha_composite(faded(end_txt, p), (int((SW - end_txt.width) / 2), int((680 + (1 - p) * 16) * SS - end_txt.height / 2)))
+        img.alpha_composite(faded(end_l1, p), (int((SW - end_l1.width) / 2), int((L1_Y + (1 - p) * 14) * SS)))
+    # highlighter wipes in behind the big word
+    w = eio(prog(lt, 3.05, 3.5))
+    if w > 0:
+        cw = int(HL.width * w)
+        img.alpha_composite(HL.crop((0, 0, cw, HL.height)), (int(SW / 2 - HL.width / 2), int((E2_BASE_Y + 44) * SS)))
+    # big word, letters pop one by one
+    for i, sp in enumerate(e2_sp):
+        p = prog(lt, 2.6 + i * 0.045, 2.6 + i * 0.045 + 0.45)
+        if p <= 0: continue
+        k = 0.5 + 0.5 * eob(p, 2.0)
+        spr = faded(scaled(sp, k), min(1, p * 2.5))
+        cx_ = e2_x[i] + sp.width / 2
+        cy_ = E2_BASE_Y * SS + sp.height / 2 + (1 - eoc(p)) * 30 * SS
+        # keep baseline: letters share the font box top
+        img.alpha_composite(spr, (int(cx_ - spr.width / 2), int(cy_ - spr.height / 2 + (sp_off[i]))))
+    # twinkling stars
+    for (x, y, r, c, dl) in STARS:
+        p = prog(lt, 2.3 + dl * 0.9, 2.3 + dl * 0.9 + 0.4)
+        if p <= 0: continue
+        tw = 0.7 + 0.3 * math.sin(lt * 5 + x)
+        star(d, x, y, r * eob(p, 2.5) * tw, c + (255,))
     out = img.convert('RGB').resize((W, H), Image.LANCZOS)
     f = prog(t, T_TOTAL - 0.45, T_TOTAL)
     if False:
