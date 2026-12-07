@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v18raw')
+OUT = os.path.join(BASE, 'frames_v19raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 10.95
+T_TOTAL = 13.05
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -135,7 +135,7 @@ def make_hl():
     dd = ImageDraw.Draw(im); hr = random.Random(5)
     top = [(x, 10 + hr.uniform(-3, 3)) for x in np.linspace(0, HL_W, 14)]
     bot = [(x, 10 + HL_H + hr.uniform(-3, 3)) for x in np.linspace(HL_W, 0, 14)]
-    dd.polygon([(x * SS, y * SS) for x, y in top + bot], fill=(0xF6, 0xD9, 0x8E, 255))
+    dd.polygon([(x * SS, y * SS) for x, y in top + bot], fill=YELLOW + (255,))
     return im.rotate(-1.6, resample=Image.BICUBIC, expand=True)
 HL = make_hl()
 # soft bokeh decor for the end card
@@ -149,10 +149,9 @@ def make_bokeh():
     return im.filter(ImageFilter.GaussianBlur(6)).resize((SW, SH), Image.BICUBIC)
 BOKEH = make_bokeh()
 sp_off = [ (f_end2.getbbox(ch)[1] - E2_TOP) for ch in E2 ]
-GOLDS = (0xE0, 0xAE, 0x44)
-STARS = [(165, 360, 22, GOLDS, 0.0), (925, 380, 26, GOLDS, 0.15), (225, 600, 14, GOLDS, 0.3), (860, 590, 16, GOLDS, 0.45),
-         (185, 820, 18, GOLDS, 0.6), (900, 800, 22, GOLDS, 0.75), (540, 175, 16, GOLDS, 0.9), (380, 900, 12, GOLDS, 1.0),
-         (700, 905, 14, GOLDS, 1.1), (60, 480, 10, GOLDS, 1.2), (1020, 500, 12, GOLDS, 1.3)]
+STARS = [(165, 360, 22, GOLD, 0.0), (925, 380, 26, YELLOW, 0.15), (225, 600, 14, PINK, 0.3), (860, 590, 16, GREEN, 0.45),
+         (185, 820, 18, ORANGE, 0.6), (900, 800, 22, GOLD, 0.75), (540, 175, 16, YELLOW, 0.9), (380, 900, 12, PINK, 1.0),
+         (700, 905, 14, GOLD, 1.1), (60, 480, 10, GREEN, 1.2), (1020, 500, 12, PINK, 1.3)]
 def star(d, x, y, r, col):
     pts = []
     for k in range(8):
@@ -207,7 +206,7 @@ CONF = []
 for k in range(95):
     CONF.append(dict(t0=rng.uniform(2.9, 10.4), x=rng.uniform(10, W - 10), v=rng.uniform(70, 125),
                      sw=rng.uniform(8, 26), sf=rng.uniform(0.5, 1.3), ph=rng.uniform(0, 6.28),
-                     c=rng.choice([(0xE9, 0xB9, 0x4F), (0xF2, 0xC9, 0x6B), (0xD9, 0xA4, 0x3A), RED]), kind=rng.choice(['r', 'r', 'r', 'c']),
+                     c=rng.choice(BRAND + [GOLD, GOLD, WHITE]), kind=rng.choice(['r', 'r', 'r', 'c']),
                      s=rng.uniform(5, 10), rot=rng.uniform(0, 360), rv=rng.uniform(-220, 220), fl=rng.uniform(2, 5)))
 def draw_confetti(d, t, sel=lambda c: True, fade=1.0):
     for c in CONF:
@@ -244,7 +243,7 @@ def make_burst(t, x, y, size, cols, n):
 make_burst(BURST1[2], BURST1[0], BURST1[1], 560, (GOLD, WHITE), 190)
 BURSTS[0]['rocket'] = False
 tb, side = 3.6, 0
-while tb < 6.45:
+while tb < 7.35:
     x = frng.uniform(95, 245) if side == 0 else frng.uniform(835, 985)
     make_burst(tb, x, frng.uniform(240, 560), frng.uniform(300, 380), frng.choice(FW_SETS), frng.randint(95, 120))
     tb += frng.uniform(0.42, 0.62); side = 1 - side if frng.random() < 0.85 else side
@@ -336,162 +335,96 @@ def fireworks(t):
     return out.resize((SW, SH), Image.BILINEAR)
 
 TXT_OUT = 99.0
-T0 = 0.0
-END_T = 5.9
-
-
-# ================= v16 main scene: hanging baubles =================
-CREAM_A, CREAM_B = np.array((0xFF, 0xF8, 0xEE)), np.array((0xFB, 0xE7, 0xD0))
-_yy, _xx = np.mgrid[0:H, 0:W]
-_r = np.clip(np.hypot(_xx - W / 2, _yy - H * 0.42) / (W * 0.78), 0, 1) ** 1.6
-_bg = CREAM_A[None, None] * (1 - _r[..., None]) + CREAM_B[None, None] * _r[..., None]
-BG = Image.fromarray(_bg.astype(np.uint8)).resize((SW, SH), Image.BICUBIC).convert('RGBA')
-
-DARKRED = (0xB8, 0x26, 0x22)
-CAPC, CAPD = (0xE9, 0xB9, 0x4F), (0xB9, 0x86, 0x2C)
-STRC = (0xC9, 0xA4, 0x5C)
-f_ball = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 104 * SS)
-BR = 80
-BALLS = []
-for i, (ch, cy) in enumerate(zip('2027', (292, 336, 304, 326))):
-    BALLS.append(dict(ch=ch, ax=540 + (i - 1.5) * 210, cy=cy, t0=0.12 + 0.16 * i, ph=i * 1.7))
-def make_ball(ch, L, digit=True):
-    # layer centred on the anchor (top of string, placed at y=0); side big enough to rotate
-    side = int(2 * (L + BR + 40) * SS)
-    im = Image.new('RGBA', (side, side), (0, 0, 0, 0)); dd = ImageDraw.Draw(im)
-    c = side / 2
-    def P(x, y): return (c + x * SS, c + y * SS)
-    dd.line([P(0, -L - 900 if False else -L), P(0, L - BR - 14)], fill=STRC + (255,), width=int(2 * SS))
-    # loop + cap
-    dd.ellipse([*P(-9, L - BR - 30), *P(9, L - BR - 12)], outline=CAPD + (255,), width=int(3 * SS))
-    dd.rounded_rectangle([*P(-24, L - BR - 16), *P(24, L - BR + 8)], radius=5 * SS, fill=CAPC + (255,))
-    for k in range(-18, 20, 9):
-        dd.line([P(k, L - BR - 14), P(k, L - BR + 6)], fill=CAPD + (255,), width=int(2 * SS))
-    # ball with shading
-    dd.ellipse([*P(-BR, L - BR), *P(BR, L + BR)], fill=DARKRED + (255,))
-    sh = Image.new('L', im.size, 0); ImageDraw.Draw(sh).ellipse([*P(-BR + 2, L - BR + 2), *P(BR - 14, L + BR - 16)], fill=255)
-    sh = sh.filter(ImageFilter.GaussianBlur(9 * SS))
-    clip = Image.new('L', im.size, 0); ImageDraw.Draw(clip).ellipse([*P(-BR, L - BR), *P(BR, L + BR)], fill=255)
-    from PIL import ImageChops
-    sh = ImageChops.multiply(sh, clip)
-    redl = Image.new('RGBA', im.size, RED + (255,)); redl.putalpha(sh); im.alpha_composite(redl)
-    # highlight
-    hl = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(hl).ellipse([*P(-BR * 0.62, L - BR * 0.78), *P(-BR * 0.18, L - BR * 0.42)], fill=(255, 255, 255, 120))
-    hl = hl.filter(ImageFilter.GaussianBlur(5 * SS)); im.alpha_composite(hl)
-    # digit
-    if not digit: return im
-    sp = sprite(ch, f_ball, WHITE)
-    im.alpha_composite(sp, (int(c - sp.width / 2), int(c + L * SS - sp.height / 2 + 3 * SS)))
-    return im
-for b in BALLS:
-    b['L'] = b['cy']            # anchor at y=0
-    b['im'] = make_ball(b['ch'], b['L'])
-# last bauble: 6 rolls to 7 like a combination-lock wheel
-LB = BALLS[3]
-LB['base'] = make_ball('7', LB['L'], digit=False)
-ROLL_A, ROLL_B = 1.85, 2.75
+T0 = 2.05
+END_T = 7.6
+ROLL_A, ROLL_B = 3.75, 4.65
 def roll_ease(q):
     if q < 0.75: return eio(q / 0.75) * 1.06
     return 1 + 0.06 * math.cos((q - 0.75) / 0.25 * math.pi) * (1 - (q - 0.75) / 0.25) if q < 1 else 1.0
-DG = {ch: sprite(ch, f_ball, WHITE) for ch in '67'}
-_side = LB['base'].width; _c = _side / 2
-ROLL_MASK = Image.new('L', (_side, _side), 0)
-ImageDraw.Draw(ROLL_MASK).ellipse([_c - (BR - 5) * SS, _c + (LB['L'] - BR + 5) * SS, _c + (BR - 5) * SS, _c + (LB['L'] + BR - 5) * SS], fill=255)
-def rolled_ball(q):
-    im = LB['base'].copy()
-    lay = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    span = 1.18 * BR * SS
-    ccy = _c + LB['L'] * SS + 3 * SS
-    for ch, pos in (('6', -q), ('7', 1 - q)):
-        a = pos * 1.25                      # angle on the wheel (rad)
-        if abs(a) >= 1.45: continue
-        sp = DG[ch]
-        k = max(0.05, math.cos(a))
-        spr = sp.resize((sp.width, max(1, int(sp.height * k))), Image.BICUBIC)
-        spr = faded(spr, 0.35 + 0.65 * k)
-        y = ccy + math.sin(a) * span
-        lay.alpha_composite(spr, (int(_c - spr.width / 2), int(y - spr.height / 2)))
-    lay.putalpha(ImageChops.multiply(lay.getchannel('A'), ROLL_MASK))
-    im.alpha_composite(lay)
-    # wheel shading at top/bottom while it turns
-    return im
-
-
-# falling golden stars / dots
-srng = random.Random(9)
-FALL = []
-for k in range(60):
-    FALL.append(dict(x=srng.uniform(20, W - 20), y0=srng.uniform(-H, H), v=srng.uniform(28, 60),
-                     r=srng.uniform(5, 13), c=srng.choice([(0xE9, 0xB9, 0x4F), (0xF2, 0xC9, 0x6B), (0xD9, 0xA4, 0x3A)]),
-                     ph=srng.uniform(0, 6.28), star=srng.random() < 0.6, sw=srng.uniform(6, 18)))
-def draw_fall(d, t, a=1.0):
-    for f in FALL:
-        y = (f['y0'] + f['v'] * t) % (H + 60) - 30
-        x = f['x'] + f['sw'] * math.sin(t * 0.8 + f['ph'])
-        tw = 0.65 + 0.35 * math.sin(t * 3.2 + f['ph'] * 3)
-        al = int(255 * a * (0.55 + 0.45 * tw))
-        if f['star']:
-            star(d, x, y, f['r'] * tw, f['c'] + (al,))
-        else:
-            rr = f['r'] * 0.32
-            d.ellipse([(x - rr) * SS, (y - rr) * SS, (x + rr) * SS, (y + rr) * SS], fill=f['c'] + (al,))
-
-line_sp = [sprite('Que 2027 soit une année riche en projets,', f_line, BLUE),
-           sprite('en réussites et en belles collaborations !', f_line, BLUE)]
-kick16 = sprite('MEILLEURS VŒUX', f_kick, (0xC9, 0x96, 0x2E), spacing=12 * SS)
-K16_Y, L16_Y = 478, (536, 576)
+D6 = sprite('6', f_year, WHITE)
+def roll_digit(q):
+    d7 = dsp[3]
+    wh = int(max(d7.height, D6.height) * 1.5); ww = max(d7.width, D6.width) + 20
+    lay = Image.new('RGBA', (ww, wh), (0, 0, 0, 0))
+    span = d7.height * 0.95
+    for spx, pos in ((D6, -q), (d7, 1 - q)):
+        a = pos * 1.25
+        if abs(a) >= 1.5: continue
+        kk = max(0.04, math.cos(a))
+        sq = spx.resize((spx.width, max(1, int(spx.height * kk))), Image.BICUBIC)
+        sq = faded(sq, 0.25 + 0.75 * kk)
+        y = wh / 2 + math.sin(a) * span
+        lay.alpha_composite(sq, (int(ww / 2 - sq.width / 2), int(y - sq.height / 2)))
+    # soft vertical fade at the window edges (wheel effect)
+    m = Image.new('L', (1, wh))
+    for yy in range(wh):
+        e = min(yy, wh - 1 - yy) / (wh * 0.18)
+        m.putpixel((0, yy), int(255 * min(1, e)))
+    m = m.resize((ww, wh))
+    lay.putalpha(ImageChops.multiply(lay.getchannel('A'), m))
+    return lay
 
 def render(t):
     if t >= END_T + 0.55:
         return render_end(t)
-    img = BG.copy()
+    img = Image.new('RGBA', (SW, SH), WHITE + (255,))
+    img = SKY.copy()
     d = ImageDraw.Draw(img)
-    draw_fall(d, t, eoc(prog(t, 0.0, 0.6)))
-    # baubles drop in with a springy bounce, then swing gently
-    for b in BALLS:
-        tt = t - b['t0']
-        if tt <= 0: continue
-        p = prog(tt, 0, 0.75)
-        dy = -(b['L'] + BR + 40) * (1 - eob(p, 1.6))
-        amp = 1.2 + 3.2 * math.exp(-max(0, tt - 0.5) * 1.4)
-        ang = amp * math.sin(2.1 * tt + b['ph']) * prog(tt, 0.35, 0.8)
-        if b is LB:
+
+    draw_garland(img, t)
+    fw = fireworks(t)
+    if fw is not None: img.alpha_composite(fw)
+
+    # opening rocket
+    if T0 <= t < BURST1[2]:
+        q = eoc(prog(t, T0, BURST1[2]))
+        cx = PI_CX + 10 * math.sin(q * 3.0)
+        cy = lerp(H * 0.86, BURST1[1], q)
+        for s_ in range(10):
+            a_ = int(210 * (1 - s_ / 10))
+            rr_ = 4.5 - s_ * 0.3
+            d.ellipse([(cx - rr_) * SS, (cy + s_ * 13 - rr_) * SS, (cx + rr_) * SS, (cy + s_ * 13 + rr_) * SS], fill=(255, 230, 190, a_))
+        d.ellipse([(cx - 6) * SS, (cy - 6) * SS, (cx + 6) * SS, (cy + 6) * SS], fill=(255, 250, 235, 255))
+
+    # texts (revealed by the first burst)
+    fo = 1 - eoc(prog(t, TXT_OUT, TXT_OUT + 0.45))
+    for i, sp in enumerate(dsp):
+        p = prog(t, 2.72 + abs(i - 1.5) * 0.1, 2.72 + abs(i - 1.5) * 0.1 + 0.6)
+        if p <= 0 or fo <= 0: continue
+        k = 0.55 + 0.45 * eob(p, 1.8)
+        if i == 3:
             q = prog(t, ROLL_A, ROLL_B)
-            src = b['im'] if q >= 1 else rolled_ball(roll_ease(q) if q > 0 else 0.0)
+            base = D6 if q <= 0 else (sp if q >= 1 else roll_digit(roll_ease(q)))
         else:
-            src = b['im']
-        im = src.rotate(ang, resample=Image.BICUBIC)
-        img.alpha_composite(im, (int(b['ax'] * SS - im.width / 2), int(dy * SS - im.height / 2)))
-        # little glint when it lands
-        g = tt - 0.75
-        if 0 < g < 0.5:
-            gx = b['ax'] + 52 + 0 * g; gy = b['cy'] - 60 + dy
-            star(d, gx, gy, 20 * math.sin(math.pi * g / 0.5), (255, 255, 255, 240))
-    d = ImageDraw.Draw(img)
-    # texts
-    # click sparkle when the 7 locks in
+            base = sp
+        spr = faded(scaled(base, k), min(1, p * 2) * fo)
+        im_y = YEAR_CY * SS + 3 * SS * math.sin(2 * math.pi * 0.5 * t + i * 0.8) * prog(t, 3.6, 4.2)
+        img.alpha_composite(spr, (int(dcx[i] - spr.width / 2), int(im_y - spr.height / 2)))
     g2 = t - (ROLL_A + 0.68)
     if 0 < g2 < 0.55:
-        for kx, ky, kr in ((LB['ax'] + 70, LB['cy'] - 70, 26), (LB['ax'] - 78, LB['cy'] - 40, 16), (LB['ax'] + 86, LB['cy'] + 30, 14)):
-            star(d, kx, ky, kr * math.sin(math.pi * g2 / 0.55), (0xE0, 0xAE, 0x44, 255))
-    p = eoc(prog(t, 2.35, 2.8))
+        for kx, ky, kr in ((dcx[3] / SS + 80, YEAR_CY - 95, 26), (dcx[3] / SS - 70, YEAR_CY - 80, 15), (dcx[3] / SS + 95, YEAR_CY + 40, 14)):
+            star(d, kx, ky, kr * math.sin(math.pi * g2 / 0.55), GOLD + (255,))
+    p = eoc(prog(t, 4.55, 5.0)) * fo
     if p > 0:
-        img.alpha_composite(faded(kick16, p), (int((SW - kick16.width) / 2), int((K16_Y + (1 - p) * 12) * SS - kick16.height / 2)))
-    for j, sp in enumerate(line_sp):
-        p = eoc(prog(t, 2.55 + j * 0.13, 3.1 + j * 0.13))
+        img.alpha_composite(faded(kicker, p), (int((SW - kicker.width) / 2), int((KICK_Y + (1 - p) * 12) * SS - kicker.height / 2)))
+    for j, sp in enumerate(lines):
+        p = eoc(prog(t, 4.75 + j * 0.13, 5.35 + j * 0.13)) * fo
         if p > 0:
-            img.alpha_composite(faded(sp, p), (int((SW - sp.width) / 2), int((L16_Y[j] + (1 - p) * 12) * SS - sp.height / 2)))
+            img.alpha_composite(faded(sp, p * 0.92), (int((SW - sp.width) / 2), int((LINE_Y[j] + (1 - p) * 12) * SS - sp.height / 2)))
+
     # team
-    p_in = eoc(prog(t, 0.7, 1.5))
+    p_in = eoc(prog(t, 2.9, 3.8))
     if p_in > 0:
         off = (1 - p_in) * (CROWD_H + 30) + 3 * math.sin(2 * math.pi * 0.45 * t) * p_in
         img.alpha_composite(crowd_s, (int(CROWD_X * SS), int((CROWD_Y + off) * SS)))
+
+    draw_confetti(d, t)
+
     # white iris to the end card
     p = prog(t, END_T, END_T + 0.55)
     if p > 0:
         rr = eio(p) * math.hypot(W, H) * 0.56
-        ImageDraw.Draw(img).ellipse([(W / 2 - rr) * SS, (420 - rr) * SS, (W / 2 + rr) * SS, (420 + rr) * SS], fill=WHITE)
+        ImageDraw.Draw(img).ellipse([(W / 2 - rr) * SS, (330 - rr) * SS, (W / 2 + rr) * SS, (330 + rr) * SS], fill=WHITE)
     return img.convert('RGB').resize((W, H), Image.LANCZOS)
 
 def render_end(t):
