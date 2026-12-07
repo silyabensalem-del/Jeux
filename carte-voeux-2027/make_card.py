@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v23raw')
+OUT = os.path.join(BASE, 'frames_v24raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 9.55
+T_TOTAL = 10.0
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -63,7 +63,7 @@ def draw_picto(img, cx, cy, R, arms, legs, head, color, alpha=255):
         if e <= 0.001: return
         a0, a1 = mid - 90 * e, mid + 90 * e
         d.pieslice([cx - R, cy - R, cx + R, cy + R], a0, a1, fill=255)
-        d.pieslice([cx - r, cy - r, cx + r, cy + r], a0 - 1, a1 + 1, fill=0)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=0)
     half_ring(cx, cy, 90, arms)
     half_ring(cx, cy + dy, 270, legs)
     if head > 0.001:
@@ -107,7 +107,7 @@ def scaled(sp, k):
 
 f_kick = ImageFont.truetype(FD + 'Inter-SemiBold.otf', 28 * SS)
 f_year = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 205 * SS)
-f_line = ImageFont.truetype(FD + 'Inter-Medium.otf', 28 * SS)
+f_line = ImageFont.truetype(FD + 'Inter-Medium.otf', 32 * SS)
 f_end = ImageFont.truetype(FD + 'InterDisplay-Bold.otf', 58 * SS)
 kicker = sprite('MEILLEURS VŒUX', f_kick, YELLOW, spacing=12 * SS)
 DIG = '2027'
@@ -160,7 +160,7 @@ def star(d, x, y, r, col):
         rr = r if k % 2 == 0 else r * 0.26
         pts.append(((x + rr * math.cos(a)) * SS, (y + rr * math.sin(a)) * SS))
     d.polygon(pts, fill=col)
-KICK_Y, YEAR_CY, LINE_Y = 236, 368, (504, 544)
+KICK_Y, YEAR_CY, LINE_Y = 236, 368, (508, 554)
 trk = -4 * SS
 tot = sum(adv) + trk * 3
 dcx, x = [], SW / 2 - tot / 2
@@ -428,6 +428,23 @@ def render(t):
         ImageDraw.Draw(img).ellipse([(W / 2 - rr) * SS, (330 - rr) * SS, (W / 2 + rr) * SS, (330 + rr) * SS], fill=WHITE)
     return img.convert('RGB').resize((W, H), Image.LANCZOS)
 
+EP_R, EP_CX, EP_CY = 135, W / 2, 345
+NAME_W = 380
+_k = NAME_W / 577 * SS
+_na = np.array(logo_src.crop((225, 80, 802, 245)))      # rows 0..164 = logo y 80..244
+_a1, _a2 = _na.copy(), _na.copy()
+_a1[90:, :, 3] = 0; _a1[90:100, 216:230, 3] = _na[90:100, 216:230, 3]   # keep the 'p' descender
+_a2[:90, :, 3] = 0; _a2[90:100, 216:230, 3] = 0
+_l1 = Image.fromarray(_a1); _l1 = _l1.crop(_l1.getbbox())
+_l2 = Image.fromarray(_a2); _l2 = _l2.crop(_l2.getbbox())
+_l1 = _l1.resize((int(_l1.width * _k), int(_l1.height * _k)), Image.LANCZOS)
+_l2 = _l2.resize((int(_l2.width * _k), int(_l2.height * _k)), Image.LANCZOS)
+_gap = int(4 * SS)
+NAME = Image.new('RGBA', (max(_l1.width, _l2.width), _l1.height + _gap + _l2.height), (0, 0, 0, 0))
+NAME.alpha_composite(_l1, ((NAME.width - _l1.width) // 2, 0))
+NAME.alpha_composite(_l2, ((NAME.width - _l2.width) // 2, _l1.height + _gap))
+NAME_Y = 680
+LOOP = 1.15
 def render_end(t):
     lt = t - (END_T + 0.55)
     img = Image.new('RGBA', (SW, SH), WHITE + (255,))
@@ -436,9 +453,23 @@ def render_end(t):
     draw_confetti(d, t - (END_T - 4.15), fade=0.6)
     arms = eio(prog(lt, 0.30, 0.95)); legs = eio(prog(lt, 0.60, 1.25))
     head = eob(prog(lt, 0.05, 0.55), 2.2)
-    mv = 0.0
-    draw_picto(img, lerp(PI_CX, END['pcx'], mv), lerp(PI_CY, END['pcy'], mv), lerp(PI_R, END['pr'], mv), arms, legs, head, RED)
-    return img.convert('RGB').resize((W, H), Image.LANCZOS)   # v22: end on the big red pictogram
+    lp = max(0.0, t - T_TOTAL)            # > 0 only in the GIF loop-back segment
+    if lp > 0:                             # navy sky opens again from the pictogram
+        rr = eio(prog(lp, 0, 0.75)) * math.hypot(W, H) * 0.8
+        if rr > 0:
+            m = Image.new('L', (SW, SH), 0)
+            cx0, cy0 = EP_CX, EP_CY + 0.79 * EP_R
+            ImageDraw.Draw(m).ellipse([(cx0 - rr) * SS, (cy0 - rr) * SS, (cx0 + rr) * SS, (cy0 + rr) * SS], fill=255)
+            img.paste(SKY, (0, 0), m)
+    # official name under the pictogram
+    p = eoc(prog(lt, 1.25, 1.85)) * (1 - prog(lp, 0, 0.3))
+    if p > 0:
+        img.alpha_composite(faded(NAME, p), (int((SW - NAME.width) / 2), int((NAME_Y + (1 - p) * 14) * SS)))
+    col = lerpc(RED, WHITE, eio(prog(lp, 0.1, 0.6)))
+    sk = 1 - eic(prog(lp, 0.6, 1.0))
+    if sk > 0.02:
+        draw_picto(img, EP_CX, EP_CY - 40 * (1 - sk), EP_R * sk, arms, legs, head, col)
+    return img.convert('RGB').resize((W, H), Image.LANCZOS)
     w = eoc(prog(lt, 1.95, 2.6))
     if w > 0:
         li = END['img']; lw = int(li.width * w)
