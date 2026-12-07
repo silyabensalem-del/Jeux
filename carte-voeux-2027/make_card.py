@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v20raw')
+OUT = os.path.join(BASE, 'frames_v21raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
@@ -109,7 +109,7 @@ f_kick = ImageFont.truetype(FD + 'Inter-SemiBold.otf', 28 * SS)
 f_year = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 205 * SS)
 f_line = ImageFont.truetype(FD + 'Inter-Medium.otf', 28 * SS)
 f_end = ImageFont.truetype(FD + 'InterDisplay-Bold.otf', 58 * SS)
-kicker = sprite('MEILLEURS VŒUX', f_kick, YELLOW, spacing=12 * SS)
+kicker = sprite('MEILLEURS VŒUX', ImageFont.truetype(FD + 'Inter-Bold.otf', 28 * SS), RED, spacing=12 * SS)
 DIG = '2027'
 dsp = [sprite(ch, f_year, WHITE) for ch in DIG]
 adv = [f_year.getlength(ch) for ch in DIG]
@@ -129,13 +129,14 @@ for i, ch in enumerate(E2):
 E2_TOP = f_end2.getbbox('collectif')[1]
 L1_Y, E2_BASE_Y = 605, 650          # top of line 1 / top of the big word box
 # highlighter stroke behind 'collectif'
-HL_W, HL_H = e2_tot / SS + 60, 46
+HL_W, HL_H = e2_tot / SS + 16, 13
+E2_H = (f_end2.getbbox('collectif')[3] - f_end2.getbbox('collectif')[1]) / SS
 def make_hl():
     im = Image.new('RGBA', (int(HL_W * SS), int((HL_H + 20) * SS)), (0, 0, 0, 0))
     dd = ImageDraw.Draw(im); hr = random.Random(5)
-    top = [(x, 10 + hr.uniform(-3, 3)) for x in np.linspace(0, HL_W, 14)]
-    bot = [(x, 10 + HL_H + hr.uniform(-3, 3)) for x in np.linspace(HL_W, 0, 14)]
-    dd.polygon([(x * SS, y * SS) for x, y in top + bot], fill=YELLOW + (255,))
+    top = [(x, 10 + hr.uniform(-1.2, 1.2)) for x in np.linspace(0, HL_W, 14)]
+    bot = [(x, 10 + HL_H + hr.uniform(-1.2, 1.2)) for x in np.linspace(HL_W, 0, 14)]
+    dd.polygon([(x * SS, y * SS) for x, y in top + bot], fill=RED + (255,))
     return im.rotate(-1.6, resample=Image.BICUBIC, expand=True)
 HL = make_hl()
 # soft bokeh decor for the end card
@@ -449,7 +450,7 @@ def render_end(t):
     w = eio(prog(lt, 3.05, 3.5))
     if w > 0:
         cw = int(HL.width * w)
-        img.alpha_composite(HL.crop((0, 0, cw, HL.height)), (int(SW / 2 - HL.width / 2), int((E2_BASE_Y + 44) * SS)))
+        img.alpha_composite(HL.crop((0, 0, cw, HL.height)), (int(SW / 2 - HL.width / 2), int((E2_BASE_Y + E2_H + 4) * SS)))
     # big word, letters pop one by one
     for i, sp in enumerate(e2_sp):
         p = prog(lt, 2.6 + i * 0.045, 2.6 + i * 0.045 + 0.45)
