@@ -41,7 +41,11 @@ for k in range(K):
     for dy in range(-R, R + 1):
         for dx in range(-R, R + 1):
             if dy * dy + dx * dx <= R * R: ero &= shift(dil, dy, dx, True)
-    target = op & ~m & ero
+    near = m.copy()
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            if dy * dy + dx * dx <= 16: near |= shift(m, dy, dx, False)
+    target = op & ~m & (ero | near)
     for _ in range(24):
         for dy, dx in NB:
             sh = shift(have, dy, dx, False)
@@ -68,7 +72,7 @@ print('rest diff >8 px:', (diff > 8).sum(), 'of', op.sum())
 names = ['blue', 'yellow', 'green', 'orange', 'pink', 'red']
 for k in range(K):
     Image.fromarray(layers[k]).save(f'seg/char_{k}_{names[k]}.png')
-np.save('seg/order.npy', np.array(best))
+np.save('seg/order.npy', np.array(best)); np.save('seg/own.npy', own)
 # contact sheet
 sheet = Image.new('RGBA', (W * 3, H * 2), (30, 50, 120, 255))
 for k in range(K):

@@ -1,4 +1,4 @@
-"""Carte de voeux EDLC 2027 - v5 : personnages vectoriels articulés."""
+"""Carte de voeux EDLC 2027 - v4 : format carré, personnages animés individuellement."""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -6,14 +6,14 @@ from PIL import Image, ImageDraw, ImageFont
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
 SEG = os.path.join(BASE, 'seg')
-OUT = os.path.join(BASE, 'frames_v5')
+OUT = os.path.join(BASE, 'frames_v6')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 10.5
+T_TOTAL = 10.6
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -68,7 +68,146 @@ def draw_picto(layer, cx, cy, R, arms, legs, head, color):
         d.ellipse([cx - h, cy - h, cx + h, cy + h], fill=255)
     layer.paste(Image.new('RGBA', layer.size, color + (255,)), (0, 0), m)
 
-import rig
+# ---------- characters: original illustration, one layer each + articulated arms ----------
+NAMES = ['blue', 'yellow', 'green', 'orange', 'pink', 'red']
+ORDER = [int(k) for k in np.load(os.path.join(SEG, 'order.npy'))]   # back -> front
+OWN = np.load(os.path.join(SEG, 'own.npy'))
+BODY = [(50, 62, 129), (254, 203, 38), (0, 186, 150), (248, 148, 30), (255, 149, 180), (238, 60, 51)]
+CROWD_W = 790
+SRC_W, SRC_H = 495, 271
+cscale = CROWD_W / SRC_W
+CROWD_H = round(SRC_H * cscale)
+CROWD_X, CROWD_Y = (W - CROWD_W) / 2, H - CROWD_H + 4
+K = cscale * SS                      # native px -> supersampled px
+PADS = 70 * SS
+# arm polygons (native px of 4.png), pivot (shoulder / elbow), raise direction (+1 = to the right)
+ARMS = {
+    1: dict(poly=[(112,90),(98,98),(80,122),(62,160),(46,205),(46,228),(54,252),(64,264),(80,264),(84,250),(92,190),(100,140),(110,112)],
+            piv=(104, 110), side=-1, up=150),
+    2: dict(poly=[(204,96),(224,100),(240,120),(248,150),(250,200),(246,240),(238,262),(220,264),(208,258),(209,240),(212,200),(213,135),(206,112)],
+            piv=(221, 112), side=1, up=150),
+    4: dict(poly=[(300,148),(294,170),(294,210),(296,252),(305,262),(320,262),(334,252),(331,200),(328,150)],
+            piv=(312, 158), side=-1, up=145),
+    5: dict(poly=[(444,58),(470,58),(484,85),(491,125),(491,160),(478,200),(462,236),(450,260),(430,262),(416,252),(422,222),(440,170),(458,112),(450,80)],
+            piv=(460, 84), side=1, up=178),
+}
+def poly_mask(poly, w, h, scale=4):
+    m = Image.new('L', (w * scale, h * scale), 0)
+    ImageDraw.Draw(m).polygon([(x * scale, y * scale) for x, y in poly], fill=255)
+    return np.array(m.resize((w, h), Image.LANCZOS)).astype(float) / 255
+
+def up(arr):
+    return np.array(Image.fromarray(arr).resize((round(SRC_W * K), round(SRC_H * K)), Image.LANCZOS))
+
+chars = []
+for k, nm in enumerate(NAMES):
+    L = np.array(Image.open(os.path.join(SEG, f'char_{k}_{nm}.png')).convert('RGBA'))
+    arm = None
+    if k in ARMS:
+        cfg = ARMS[k]
+        pm = poly_mask(cfg['poly'], SRC_W, SRC_H)
+        A = L.copy().astype(float)
+        A[..., 3] = A[..., 3] * pm * (OWN == k)
+        # body behind the arm: flat body colour inside the silhouette
+        Bf = L.astype(float)
+        inside = (L[..., 3] > 0) & (pm > 0.01)
+        for c in range(3):
+            Bf[..., c] = np.where(inside, Bf[..., c] * (1 - pm) + BODY[k][c] * pm, Bf[..., c])
+        L = Bf.astype(np.uint8)
+        # shoulder cap so the joint never shows a seam
+        Aim = Image.fromarray(A.astype(np.uint8))
+        px, py = cfg['piv']
+        ImageDraw.Draw(Aim).ellipse([px - 11, py - 11, px + 11, py + 11], fill=BODY[k] + (255,))
+        Ab = up(np.array(Aim))
+        # square canvas centred on the pivot
+        P = (px * K, py * K)
+        ys, xs = np.where(Ab[..., 3] > 0)
+        R = int(np.max(np.hypot(xs - P[0], ys - P[1]))) + 8
+        canvas = Image.new('RGBA', (2 * R, 2 * R), (0, 0, 0, 0))
+        canvas.alpha_composite(Image.fromarray(Ab), (int(R - P[0]), int(R - P[1])))
+        arm = dict(img=canvas, R=R, P=P, side=cfg['side'], up=cfg['up'])
+    arr = up(L)
+    arr = np.concatenate([arr, np.repeat(arr[-1:], PADS, axis=0)], axis=0)
+    chars.append(dict(arr=arr, arm=arm))
+LEFT2RIGHT = [0, 1, 2, 3, 4, 5]
+TOPPAD = 260 * SS     # room above the body for raised arms
+
+HOLD_T0, CYCLE = 4.3, 2.45
+def bump(t, t0, rise, hold, fall):
+    if t < t0: return 0.0
+    if t < t0 + rise: return eio((t - t0) / rise)
+    if t < t0 + rise + hold: return 1.0
+    return 1 - eio(clamp((t - t0 - rise - hold) / fall))
+
+def char_pose(k, t):
+    """dy (px, up negative), body tilt (deg), squash, arm raise (0..1), arm wiggle (deg)"""
+    i = LEFT2RIGHT.index(k)
+    pe = prog(t, 3.05 + i * 0.1, 3.05 + i * 0.1 + 0.75)
+    dy = (1 - eob(pe, 1.6)) * (CROWD_H * 0.9)
+    dy += 1.6 * math.sin(2 * math.pi * 0.55 * t + i * 1.3)      # breathing
+    rot, sy, arm, wig = 0.0, 1.0, 0.0, 0.0
+    # 1) la ola: hop + arm up, left -> right
+    st = HOLD_T0 + i * 0.14
+    hp = (t - st) / 0.55
+    if 0 <= hp <= 1:
+        dy -= 30 * math.sin(math.pi * hp)
+        if hp < 0.15: sy = 1 - 0.06 * math.sin(math.pi * hp / 0.15)
+        elif hp > 0.85: sy = 1 - 0.06 * math.sin(math.pi * (hp - 0.85) / 0.15)
+        else: sy = 1.025
+    arm = max(arm, bump(t, st - 0.05, 0.28, 0.3, 0.35))
+    # 2) hello: arms up and waving, others sway
+    w = bump(t, 6.1 + i * 0.1, 0.4, 1.2, 0.45)
+    if w > 0:
+        arm = max(arm, w)
+        wig += 16 * w * math.sin(2 * math.pi * 2.0 * (t - 6.1) + i)
+        rot += 1.6 * w * math.sin(2 * math.pi * 0.9 * (t - 6.1) + i * 1.7)
+    # 3) everybody: arms up + double jump
+    b2 = bump(t, 8.2, 0.25, 0.9, 0.4)
+    if b2 > 0:
+        arm = max(arm, b2)
+        wig += 8 * b2 * math.sin(2 * math.pi * 3 * t + i)
+        for j0 in (8.3, 8.78):
+            p = prog(t, j0 + i * 0.03, j0 + i * 0.03 + 0.42)
+            if 0 < p < 1: dy -= 34 * math.sin(math.pi * p)
+    return dy, rot, sy, arm, wig
+
+def body_xform(k, t):
+    c = chars[k]
+    dy, rot, sy, arm, wig = char_pose(k, t)
+    bw = c['arr'].shape[1]
+    B = (CROWD_X * SS + bw / 2, CROWD_Y * SS + round(SRC_H * K))      # body pivot (bottom centre), world
+    return dy, rot, arm, wig, B
+
+def draw_body(img, k, t):
+    c = chars[k]
+    dy, rot, arm, wig, B = body_xform(k, t)
+    sp = Image.fromarray(c['arr'])
+    px, py = sp.width / 2, round(SRC_H * K)
+    if abs(rot) > 0.05:
+        sp = sp.rotate(rot, resample=Image.BICUBIC, center=(px, py))
+    img.alpha_composite(sp, (int(B[0] - px), int(B[1] - py + dy * SS)))
+
+def draw_arm(img, k, t):
+    a = chars[k]['arm']
+    if a is None: return
+    dy, rot, arm, wig, B = body_xform(k, t)
+    # shoulder position in world, following the body tilt
+    Px = CROWD_X * SS + a['P'][0]; Py = CROWD_Y * SS + a['P'][1]
+    th = math.radians(-rot)
+    rx, ry = Px - B[0], Py - B[1]
+    Wx = B[0] + rx * math.cos(th) - ry * math.sin(th)
+    Wy = B[1] + rx * math.sin(th) + ry * math.cos(th) + dy * SS
+    ang = a['side'] * (a['up'] * arm + wig * min(1, arm * 3)) + rot   # PIL: positive = counter-clockwise
+    ai = a['img'].rotate(ang, resample=Image.BICUBIC)
+    img.alpha_composite(ai, (int(Wx - a['R']), int(Wy - a['R'])))
+
+def draw_crowd(img, t):
+    for k in ORDER:
+        draw_body(img, k, t)
+        # arms at rest stay in their original depth; raised arms go on top of everyone
+        if char_pose(k, t)[3] < 0.08: draw_arm(img, k, t)
+    for k in ORDER:
+        if char_pose(k, t)[3] >= 0.08: draw_arm(img, k, t)
 
 # ---------- text ----------
 def sprite(txt, font, color, spacing=0):
@@ -142,7 +281,7 @@ def render(t):
         hcy += (1 - p) * 520
         d.ellipse([(hcx - rx) * SS, (hcy - ry) * SS, (hcx + rx) * SS, (hcy + ry) * SS], fill=WHITE)
     if t > 3.0:
-        rig.draw_crowd(img, t, SS, H)
+        draw_crowd(img, t)
 
     arms = eio(prog(t, 0.30, 0.95))
     legs = eio(prog(t, 0.60, 1.25))
@@ -193,7 +332,7 @@ def render(t):
 if __name__ == '__main__':
     if len(sys.argv) > 1:
         for ts in sys.argv[1:]:
-            render(float(ts)).save(os.path.join(BASE, f'v5_{ts}.png'))
+            render(float(ts)).save(os.path.join(BASE, f'v6_{ts}.png'))
     else:
         for i in range(N):
             render(i / FPS).save(os.path.join(OUT, f'f{i:04d}.png'))
