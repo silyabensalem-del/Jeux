@@ -1,9 +1,9 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import make_card_v10 as m
+import make_card as m
 from multiprocessing import Pool
-SLOW = 1.5
-OUT = os.path.join(m.BASE, 'frames_v11')
+SLOW = 1.35
+OUT = os.path.join(m.BASE, 'frames_v12')
 os.makedirs(OUT, exist_ok=True)
 N2 = int(m.N * SLOW)
 def job(i):

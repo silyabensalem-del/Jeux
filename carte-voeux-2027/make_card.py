@@ -7,14 +7,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v10')
+OUT = os.path.join(BASE, 'frames_v11raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
 SS = 2
 SW, SH = W * SS, H * SS
 FPS = 25
-T_TOTAL = 13.2
+T_TOTAL = 11.3
 N = int(T_TOTAL * FPS)
 
 RED, ORANGE, YELLOW = (0xEF, 0x3F, 0x34), (0xF8, 0x94, 0x10), (0xFF, 0xCB, 0x1F)
@@ -200,7 +200,7 @@ def make_burst(t, x, y, size, cols, n):
 make_burst(BURST1[2], BURST1[0], BURST1[1], 560, (GOLD, WHITE), 190)
 BURSTS[0]['rocket'] = False
 tb, side = 3.6, 0
-while tb < 7.9:
+while tb < 7.75:
     x = frng.uniform(95, 245) if side == 0 else frng.uniform(835, 985)
     make_burst(tb, x, frng.uniform(240, 560), frng.uniform(300, 380), frng.choice(FW_SETS), frng.randint(95, 120))
     tb += frng.uniform(0.42, 0.62); side = 1 - side if frng.random() < 0.85 else side
@@ -211,7 +211,7 @@ def fw_pos(b, a, sp, tt):
     return b['x'] + math.cos(a) * dist, b['y'] + math.sin(a) * dist + 42 * tt * tt
 
 # finale: the pictogram drawn by sparkles
-FR, FCX, FCY, FIN_T = 96, W / 2, 300, 8.75
+FR, FCX, FCY, FIN_T = 96, W / 2, 300, 99.0
 def picto_points():
     pts, rr = [], random.Random(7)
     R, r_ = FR, FR * P_r / P_R
@@ -291,8 +291,8 @@ def fireworks(t):
     out.alpha_composite(small); out.alpha_composite(small); out.alpha_composite(lay)
     return out.resize((SW, SH), Image.BILINEAR)
 
-TXT_OUT = 8.05
-END_T = 10.35
+TXT_OUT = 99.0
+END_T = 8.1
 
 def render(t):
     if t >= END_T + 0.55:
@@ -366,7 +366,7 @@ def render_end(t):
     img = Image.new('RGBA', (SW, SH), WHITE + (255,))
     d = ImageDraw.Draw(img)
     # soft confetti on the end card too
-    draw_confetti(d, t - 6.2, fade=0.9 * (1 - prog(t, T_TOTAL - 0.6, T_TOTAL - 0.2)))
+    draw_confetti(d, t - (END_T - 4.15), fade=0.9 * (1 - prog(t, T_TOTAL - 0.6, T_TOTAL - 0.2)))
     arms = eio(prog(lt, 0.10, 0.60)); legs = eio(prog(lt, 0.30, 0.80))
     head = eob(prog(lt, 0.0, 0.40), 2.2)
     draw_picto(img, END['pcx'], END['pcy'], END['pr'], arms, legs, head, RED)
