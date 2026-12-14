@@ -242,36 +242,22 @@ function sceneIntro(t) {
   drawEDLC(W / 2, 985 - 14 * (1 - k2), 300, k2 * (1 - out));
 }
 
-// Une ligne = liste de [texte, couleur] ; la phrase reste continue, le passage clé en rouge
+// Titre (Poppins) puis texte (Open Sans, en rouge)
+const F_TITRE = '700 52px Poppins', F_TEXTE = "600 42px 'Open Sans'";
 const PHRASE_LINES = [
-  [['En 2026, Entrepreneurs de la Cité', C.navy]],
-  [['s\u2019est lancé un défi\u00a0:', C.navy]],
-  [['aller à la rencontre des réseaux', C.red]],
-  [['d\u2019accompagnement à la création', C.navy]],
-  [['d\u2019entreprise dans toute la France.', C.navy]],
+  { str: 'En 2026, Entrepreneurs de la Cité', font: F_TITRE, col: C.navy, y: 270 },
+  { str: 's\u2019est lancé un défi\u00a0:', font: F_TITRE, col: C.navy, y: 342 },
+  { str: 'aller à la rencontre des réseaux', font: F_TEXTE, col: C.red, y: 462 },
+  { str: 'd\u2019accompagnement à la création', font: F_TEXTE, col: C.red, y: 522 },
+  { str: 'd\u2019entreprise dans toute la France.', font: F_TEXTE, col: C.red, y: 582 },
 ];
-const TXT_FONT = '700 50px Poppins', TXT_LH = 72;
-let TXT_LINES = null;
-function layoutPhrase() {
-  ctx.font = TXT_FONT;
-  return PHRASE_LINES.map(segs => {
-    const words = segs.map(([w, col]) => ({ w, col, width: ctx.measureText(w).width }));
-    return { words, sp: 0, width: words.reduce((a, o) => a + o.width, 0) };
-  });
-}
 function sceneText(t) {
   const out = prog(t, T_MAP - 0.7, 0.7);
   if (t < T_TEXT || out >= 1) return;
-  if (!TXT_LINES) TXT_LINES = layoutPhrase();
   ctx.save(); ctx.globalAlpha = 1 - eInOut(out);
-  const y0 = 440 - (TXT_LINES.length - 1) * TXT_LH / 2;
-  ctx.font = TXT_FONT; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  TXT_LINES.forEach((l, i) => {
-    const k = eOut(prog(t, T_TEXT + 0.15 + i * 0.3, 0.6));
-    ctx.save(); ctx.globalAlpha *= k;
-    let x = (W - l.width) / 2; const y = y0 + i * TXT_LH + (1 - k) * 18;
-    l.words.forEach(o => { ctx.fillStyle = o.col; ctx.fillText(o.w, x, y); x += o.width + l.sp; });
-    ctx.restore();
+  PHRASE_LINES.forEach((l, i) => {
+    const k = eOut(prog(t, T_TEXT + 0.15 + i * 0.3 + (i >= 2 ? 0.3 : 0), 0.6));
+    textCenter(l.str, W / 2, l.y + (1 - k) * 18, l.font, l.col, k);
   });
   // le personnage traverse l'écran sur une route pointillée
   const k = prog(t, T_TEXT + 0.6, T_MAP - T_TEXT - 0.6);
