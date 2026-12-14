@@ -17,7 +17,7 @@ const path = require('path');
   const grab = t => page.evaluate(t => { render(t); return document.getElementById('c').toDataURL('image/png').split(',')[1]; }, t);
   if (stills) {
     const fs = require('fs');
-    for (const t of [1.5, 6, 10.5, 14, 19, 26, 33, 36, dur - 2]) fs.writeFileSync(`/tmp/claude-0/s/465380811779/scratchpad/still-${t.toFixed(1)}.png`, Buffer.from(await grab(t), 'base64'));
+    for (const t of (process.env.STILLS ? process.env.STILLS.split(",").map(Number) : [1.5, 6, 12, 20, 30, 40, dur - 2])) fs.writeFileSync(`/tmp/claude-0/s/465380811779/scratchpad/still-${t.toFixed(1)}.png`, Buffer.from(await grab(t), 'base64'));
     console.log('duration', dur); await browser.close(); return;
   }
   const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',

@@ -23,64 +23,68 @@
 const W = 1080, H = 1080;
 const C = {
   navy: '#121952', red: '#d62f35', orange: '#e2774f', green: '#3e9a7c',
-  yellow: '#ecc25b', land: '#eef0f6', stroke: '#c9cede', bg: '#ffffff'
+  yellow: '#ecc25b', land: '#eef0f6', stroke: '#c9cede', bg: '#ffffff',
+  pants: '#0f1a57', shoe: '#0b1240'
 };
-// Étapes : code département, nom affiché, ville-épingle [lon, lat], nb d'épingles, "key" = étape mise en avant
+/* Étapes dans l'ordre chronologique.
+   lieu : texte affiché · deps : départements colorés à cette étape · pins : [lon, lat] des épingles
+   (le personnage marche jusqu'à la 1re épingle) */
+const R = { // repères
+  villeurbanne: [4.88, 45.77], saintPriest: [4.94, 45.70], givors: [4.77, 45.59], lyon: [4.835, 45.76], saintFons: [4.85, 45.71],
+  bordeaux: [-0.58, 44.84], reunion: [55.47, -20.93], etangSale: [55.37, -21.27],
+};
 const STEPS = [
-  { code: '75', name: 'Paris', ll: [2.35, 48.86], key: true },
-  { code: '59', name: 'Nord', ll: [3.06, 50.63] },
-  { code: '08', name: 'Ardennes', ll: [4.72, 49.77] },
-  { code: '51', name: 'Marne', ll: [4.03, 49.26] },
-  { code: '10', name: 'Aube', ll: [4.07, 48.30] },
-  { code: '57', name: 'Moselle', ll: [6.18, 49.12] },
-  { code: '54', name: 'Meurthe-et-Moselle', ll: [6.18, 48.69] },
-  { code: '67', name: 'Bas-Rhin', ll: [7.75, 48.58] },
-  { code: '68', name: 'Haut-Rhin', ll: [7.34, 47.95] },
-  { code: '89', name: 'Yonne', ll: [3.57, 47.80] },
-  { code: '69', name: 'Lyon', ll: [4.84, 45.76], pins: 4, key: true },
-  { code: '42', name: 'Loire', ll: [4.39, 45.44] },
-  { code: '63', name: 'Puy-de-Dôme', ll: [3.08, 45.78] },
-  { code: '26', name: 'Drôme', ll: [4.89, 44.93] },
-  { code: '04', name: 'Alpes-de-Haute-Provence', ll: [6.24, 44.09] },
-  { code: '06', name: 'Nice', ll: [7.26, 43.70], key: true },
-  { code: '83', name: 'Var', ll: [6.05, 43.25] },
-  { code: '13', name: 'Marseille', ll: [5.37, 43.30], key: true },
-  { code: '31', name: 'Haute-Garonne', ll: [1.44, 43.60] },
-  { code: '64', name: 'Pyrénées-Atlantiques', ll: [-0.37, 43.30] },
-  { code: '33', name: 'Bordeaux', ll: [-0.58, 44.84], pins: 3, key: true },
-  { code: '79', name: 'Deux-Sèvres', ll: [-0.46, 46.32] },
-  { code: '44', name: 'Loire-Atlantique', ll: [-1.55, 47.22] },
-  { code: '29', name: 'Bretagne', ll: [-4.10, 48.20], key: true },
-  { code: '37', name: 'Indre-et-Loire', ll: [0.69, 47.39] },
-  { code: '36', name: 'Indre', ll: [1.69, 46.81] },
-  { code: '18', name: 'Cher', ll: [2.40, 47.08] },
-  { code: '41', name: 'Loir-et-Cher', ll: [1.33, 47.59] },
-  { code: '45', name: 'Loiret', ll: [1.91, 47.90] },
-  { code: '28', name: 'Eure-et-Loir', ll: [1.49, 48.45] },
-  { code: '974', name: 'La Réunion', ll: [55.52, -21.13], pins: 3, key: true },
+  { lieu: 'Bayonne', sub: 'Pyrénées-Atlantiques', deps: ['64'], pins: [[-1.47, 43.49]] },
+  { lieu: 'Villeurbanne', sub: 'Rhône', deps: ['69'], pins: [R.villeurbanne] },
+  { lieu: 'Bordeaux', sub: 'Gironde', deps: ['33'], pins: [R.bordeaux] },
+  { lieu: 'Digne-les-Bains', sub: 'Alpes-de-Haute-Provence', deps: ['04'], pins: [[6.24, 44.09]] },
+  { lieu: 'Villeurbanne', sub: 'Rhône · retour', deps: ['69'], pins: [R.villeurbanne] },
+  { lieu: 'Saint-Priest', sub: 'Rhône', deps: ['69'], pins: [R.saintPriest] },
+  { lieu: 'Marseille', sub: 'Bouches-du-Rhône', deps: ['13'], pins: [[5.37, 43.30]] },
+  { lieu: 'Aix-les-Bains', sub: 'Savoie', deps: ['73'], pins: [[5.91, 45.69]] },
+  { lieu: 'Clermont-Ferrand', sub: 'Puy-de-Dôme', deps: ['63'], pins: [[3.08, 45.78]] },
+  { lieu: 'Nice', sub: 'Alpes-Maritimes', deps: ['06'], pins: [[7.26, 43.70]] },
+  { lieu: 'Toulouse', sub: 'Haute-Garonne', deps: ['31'], pins: [[1.44, 43.60]] },
+  { lieu: 'Draguignan', sub: 'Var', deps: ['83'], pins: [[6.46, 43.54]] },
+  { lieu: 'Orléans', sub: 'Loiret', deps: ['45'], pins: [[1.91, 47.90]] },
+  { lieu: 'Île de La Réunion', sub: 'Océan Indien', deps: ['974'], pins: [R.reunion] },
+  { lieu: 'Bas-Rhin & Haut-Rhin', sub: 'Alsace', deps: ['67', '68'], pins: [[7.75, 48.58], [7.36, 48.08]] },
+  { lieu: 'Aube & Marne', sub: 'Champagne', deps: ['10', '51'], pins: [[4.07, 48.30], [4.36, 48.96]] },
+  { lieu: 'Étang-Salé', sub: 'Île de La Réunion', deps: ['974'], pins: [R.etangSale] },
+  { lieu: 'Bordeaux', sub: 'Gironde · retour', deps: ['33'], pins: [R.bordeaux] },
+  { lieu: 'Centre-Val de Loire', sub: 'Région', deps: ['37', '41', '28', '36', '18'], pins: [[1.33, 47.59], [0.69, 47.39], [1.49, 48.45], [1.69, 46.81], [2.40, 47.08]] },
+  { lieu: 'Hauts-de-France', sub: 'Nord', deps: ['59'], pins: [[3.06, 50.63]] },
+  { lieu: 'Givors', sub: 'Rhône', deps: ['69'], pins: [R.givors] },
+  { lieu: 'Paris', sub: 'Île-de-France', deps: ['75'], pins: [[2.35, 48.86]] },
+  { lieu: 'Île de La Réunion', sub: 'Océan Indien · retour', deps: ['974'], pins: [R.reunion] },
+  { lieu: 'Bordeaux', sub: 'Gironde · retour', deps: ['33'], pins: [R.bordeaux] },
+  { lieu: 'Nancy & Metz', sub: 'Lorraine', deps: ['54', '57'], pins: [[6.18, 48.69], [6.18, 49.12]] },
+  { lieu: 'Auxerre', sub: 'Yonne', deps: ['89'], pins: [[3.57, 47.80]] },
+  { lieu: 'Bretagne', sub: 'Finistère', deps: ['29'], pins: [[-4.10, 48.20]] },
+  { lieu: 'Niort', sub: 'Deux-Sèvres', deps: ['79'], pins: [[-0.46, 46.32]] },
+  { lieu: 'Drôme', sub: 'Auvergne-Rhône-Alpes', deps: ['26'], pins: [[4.89, 44.93]] },
+  { lieu: 'Saint-Nazaire', sub: 'Loire-Atlantique', deps: ['44'], pins: [[-2.21, 47.27]] },
+  { lieu: 'Charleville-Mézières', sub: 'Ardennes', deps: ['08'], pins: [[4.72, 49.77]] },
+  { lieu: 'Dreux', sub: 'Eure-et-Loir', deps: ['28'], pins: [[1.37, 48.74]] },
+  { lieu: 'Île de La Réunion', sub: 'Océan Indien · retour', deps: ['974'], pins: [R.reunion] },
+  { lieu: 'Lyon', sub: 'Rhône', deps: ['69'], pins: [R.lyon] },
+  { lieu: 'Saint-Fons', sub: 'Rhône', deps: ['69'], pins: [R.saintFons] },
+  { lieu: 'Givors', sub: 'Rhône · retour', deps: ['69'], pins: [R.givors] },
 ];
-// Timeline (secondes)
-const T_INTRO = 0, T_TEXT = 3.6, T_MAP = 9.6;
-const STEP_DUR = 0.62, KEY_DUR = 1.25;
-let t0 = T_MAP + 0.9;
-STEPS.forEach(s => { s.start = t0; s.dur = s.key ? KEY_DUR : STEP_DUR; t0 += s.dur; });
-const T_MAP_END = t0 + 1.2;
-const T_OUTRO = T_MAP_END;
-const DURATION = T_OUTRO + 6.5;
-window.DURATION = DURATION;
 
 /* ===================== PROJECTION ===================== */
 const LON0 = -5.3, LAT1 = 51.15, LAT0 = 41.3, KX = Math.cos(46.5 * Math.PI / 180);
-const MAP_TOP = 175, MAP_H = 830;
+const MAP_TOP = 190, MAP_H = 820;
 const SC = MAP_H / (LAT1 - LAT0);
 const MAP_W = (9.65 - LON0) * KX * SC;
-const MAP_X = (W - MAP_W) / 2 + 40;
+const MAP_X = (W - MAP_W) / 2 + 50;
 const proj = ([lon, lat]) => [MAP_X + (lon - LON0) * KX * SC, MAP_TOP + (LAT1 - lat) * SC];
-// Encart La Réunion
-const RE = { x: 60, y: 845, w: 230, h: 175, lon0: 55.2, lon1: 55.85, lat0: -21.42, lat1: -20.85 };
-RE.sc = Math.min(RE.w / ((RE.lon1 - RE.lon0) * Math.cos(21 * Math.PI / 180)), (RE.h - 30) / (RE.lat1 - RE.lat0)) * 0.95;
-const projRE = ([lon, lat]) => [RE.x + 18 + (lon - RE.lon0) * Math.cos(21 * Math.PI / 180) * RE.sc, RE.y + 30 + (RE.lat1 - lat) * RE.sc];
-const P = (code, ll) => code === '974' ? projRE(ll) : proj(ll);
+const RE = { x: 40, y: 800, w: 260, h: 220, lon0: 55.2, lon1: 55.85, lat0: -21.42, lat1: -20.85 };
+const RCOS = Math.cos(21 * Math.PI / 180);
+RE.sc = Math.min((RE.w - 36) / ((RE.lon1 - RE.lon0) * RCOS), (RE.h - 50) / (RE.lat1 - RE.lat0));
+const projRE = ([lon, lat]) => [RE.x + 18 + (lon - RE.lon0) * RCOS * RE.sc, RE.y + 40 + (RE.lat1 - lat) * RE.sc];
+const isRE = ll => ll[0] > 40;
+const P = ll => isRE(ll) ? projRE(ll) : proj(ll);
 
 const PATHS = {};
 for (const code in GEO) {
@@ -91,10 +95,40 @@ for (const code in GEO) {
   }
   PATHS[code] = p;
 }
-STEPS.forEach(s => s.xy = P(s.code, s.ll));
+
+/* ===================== TIMELINE ===================== */
+const T_TEXT = 3.6, T_MAP = 10.2;
+const START_POS = P([-3.2, 43.75]); // le personnage arrive depuis l'océan
+let tc = T_MAP + 1.0, prevXY = START_POS, prevRE = false;
+const seenDeps = new Set(), pinCount = {};
+STEPS.forEach((s, i) => {
+  s.n = i + 1;
+  s.pinXY = s.pins.map(ll => {
+    const key = ll.join(','), k = pinCount[key] = (pinCount[key] || 0) + 1;
+    const [x, y] = P(ll);
+    // épingles répétées au même endroit : disposées en petite couronne
+    const a = (k - 1) * 2.2 - 0.6, r = k === 1 ? 0 : 9 + k * 1.5;
+    return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8];
+  });
+  s.xy = P(s.pins[0]);
+  s.inRE = isRE(s.pins[0]);
+  s.from = prevXY;
+  s.flight = s.inRE !== prevRE;
+  const dist = Math.hypot(s.xy[0] - prevXY[0], s.xy[1] - prevXY[1]);
+  s.travel = s.flight ? 1.25 : clamp(0.25 + dist / 620, 0.45, 1.0);
+  s.stay = 0.48 + (s.pins.length > 1 ? 0.25 : 0);
+  s.start = tc; s.arrive = tc + s.travel; tc = s.arrive + s.stay;
+  s.newDeps = s.deps.filter(d => !seenDeps.has(d)); s.deps.forEach(d => seenDeps.add(d));
+  s.nbTerr = seenDeps.size;
+  prevXY = s.xy; prevRE = s.inRE;
+});
+const T_OUTRO = tc + 1.0;
+const DURATION = T_OUTRO + 7;
+window.DURATION = DURATION;
+const NB_ETAPES = STEPS.length, NB_TERR = seenDeps.size;
 
 /* ===================== OUTILS ===================== */
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
 const prog = (t, a, d) => clamp((t - a) / d);
 const eOut = x => 1 - Math.pow(1 - x, 3);
 const eInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -102,11 +136,11 @@ const eBack = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1
 const mix = (a, b, k) => a + (b - a) * k;
 function hexMix(h1, h2, k) {
   const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
-  const r = mix(a >> 16, b >> 16, k), g = mix(a >> 8 & 255, b >> 8 & 255, k), bl = mix(a & 255, b & 255, k);
-  return `rgb(${r|0},${g|0},${bl|0})`;
+  return `rgb(${mix(a >> 16, b >> 16, k)|0},${mix(a >> 8 & 255, b >> 8 & 255, k)|0},${mix(a & 255, b & 255, k)|0})`;
 }
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const logo = new Image(); logo.src = 'assets/logo.png';
+const loadImg = src => { const i = new Image(); i.src = src; return i; };
+const logo = loadImg('assets/logo.png'), persoTop = loadImg('assets/perso-haut.png');
 
 function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function textCenter(str, x, y, font, color, alpha = 1) {
@@ -119,12 +153,11 @@ function drawPin(x, y, k, color = C.navy, scale = 1) {
   const s = scale * (0.6 + 0.4 * eBack(clamp(k * 1.4)));
   ctx.save(); ctx.translate(x, y + drop); ctx.scale(s, s);
   ctx.globalAlpha *= clamp(k * 3);
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -20); ctx.stroke();
-  ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, -24, 8.5, 0, Math.PI * 2);
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -18); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -22, 8, 0, Math.PI * 2);
   ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
-  ctx.beginPath(); ctx.arc(-2.6, -26.6, 2.6, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(-2.4, -24.4, 2.4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
   ctx.restore();
 }
 function ripple(x, y, k) {
@@ -132,29 +165,71 @@ function ripple(x, y, k) {
   ctx.save(); ctx.globalAlpha = (1 - k) * .7; ctx.strokeStyle = C.orange; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(x, y, 6 + k * 38, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
-// Courbe entre deux étapes (arc léger)
 function ctrl(a, b) {
   const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
-  const bend = Math.min(0.25, 60 / (Math.hypot(dx, dy) + 1)) ;
+  const bend = Math.min(0.18, 40 / (Math.hypot(dx, dy) + 1));
   return [mx - dy * bend, my + dx * bend];
 }
-const bez = (a, c, b, k) => [ (1-k)*(1-k)*a[0] + 2*(1-k)*k*c[0] + k*k*b[0], (1-k)*(1-k)*a[1] + 2*(1-k)*k*c[1] + k*k*b[1] ];
+const bez = (a, c, b, k) => [(1-k)*(1-k)*a[0] + 2*(1-k)*k*c[0] + k*k*b[0], (1-k)*(1-k)*a[1] + 2*(1-k)*k*c[1] + k*k*b[1]];
+function flightCtrl(a, b) { return [Math.min(a[0], b[0]) - 120, (a[1] + b[1]) / 2 - 60]; }
+
+/* ===================== PERSONNAGE (issu du logo) =====================
+   Haut du corps = découpe du logo ; jambes redessinées pour la marche. */
+const PERSO = { w: 481, h: 636, hipY: 350, hipBack: 205, hipFront: 285, leg: 250 };
+function drawLeg(angle, front) {
+  ctx.save(); ctx.translate(front ? PERSO.hipFront : PERSO.hipBack, PERSO.hipY); ctx.rotate(angle);
+  ctx.fillStyle = front ? C.pants : '#0b1449';
+  ctx.beginPath();
+  ctx.moveTo(-50, -10); ctx.lineTo(50, -10); ctx.lineTo(38, PERSO.leg); ctx.lineTo(-36, PERSO.leg); ctx.closePath(); ctx.fill();
+  // chaussure
+  ctx.fillStyle = C.shoe;
+  ctx.translate(0, PERSO.leg); ctx.rotate(-angle * 0.8);
+  roundRect(-40, -6, 115, 44, [10, 26, 14, 10]); ctx.fill();
+  ctx.restore();
+}
+/* x, y = position des pieds ; h = hauteur en px ; phase = cycle de marche ; walking = 0..1 */
+function drawPerso(x, y, h, phase, walking, dir = 1, alpha = 1) {
+  if (!persoTop.complete || alpha <= 0) return;
+  const s = h / PERSO.h;
+  const swing = Math.sin(phase) * 0.5 * walking;
+  const bob = -Math.abs(Math.cos(phase)) * 14 * walking + (1 - walking) * Math.sin(phase * 0.5) * 3;
+  ctx.save(); ctx.globalAlpha *= alpha;
+  // ombre
+  ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.32);
+  ctx.beginPath(); ctx.arc(0, 0, h * 0.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(18,25,82,.12)'; ctx.fill(); ctx.restore();
+  ctx.translate(x, y); ctx.scale(dir * s, s);
+  ctx.translate(-PERSO.w / 2 - 15, -PERSO.h + bob);
+  const tilt = walking * 0.04;
+  ctx.translate(PERSO.w / 2, PERSO.h); ctx.rotate(tilt); ctx.translate(-PERSO.w / 2, -PERSO.h);
+  drawLeg(-swing, false);
+  drawLeg(swing, true);
+  // haut du corps, léger balancement
+  ctx.save(); ctx.translate(250, PERSO.hipY); ctx.rotate(Math.sin(phase * 2) * 0.015 * walking); ctx.translate(-250, -PERSO.hipY);
+  ctx.drawImage(persoTop, 0, 0);
+  ctx.restore();
+  ctx.restore();
+}
+function drawPlane(x, y, ang, sc = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.scale(sc, sc);
+  ctx.beginPath();
+  ctx.moveTo(0, -18); ctx.quadraticCurveTo(4, -14, 4, -6); ctx.lineTo(18, 4); ctx.lineTo(18, 8); ctx.lineTo(4, 3);
+  ctx.lineTo(3, 13); ctx.lineTo(8, 17); ctx.lineTo(8, 20); ctx.lineTo(0, 17); ctx.lineTo(-8, 20); ctx.lineTo(-8, 17);
+  ctx.lineTo(-3, 13); ctx.lineTo(-4, 3); ctx.lineTo(-18, 8); ctx.lineTo(-18, 4); ctx.lineTo(-4, -6); ctx.quadraticCurveTo(-4, -14, 0, -18);
+  ctx.fillStyle = C.navy; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
 
 /* ===================== SCÈNES ===================== */
 function sceneIntro(t) {
   const k = prog(t, 0.1, 1.1), out = prog(t, T_TEXT - 0.6, 0.6);
   if (out >= 1) return;
-  ctx.save(); ctx.globalAlpha = 1 - out;
-  const s = 0.55 + 0.45 * eBack(k) + 0.04 * prog(t, 1, 3);
-  const size = 820 * s;
-  ctx.globalAlpha *= clamp(k * 2) * (1 - out);
-  if (logo.complete) ctx.drawImage(logo, W / 2 - size / 2, H / 2 - size / 2 - 20, size, size);
+  ctx.save();
+  const s = 0.55 + 0.45 * eBack(k) + 0.04 * prog(t, 1, 3), size = 820 * s;
+  ctx.globalAlpha = clamp(k * 2) * (1 - out);
+  ctx.drawImage(logo, W / 2 - size / 2, H / 2 - size / 2 - 20, size, size);
   ctx.restore();
-  // sous-titre
   const k2 = prog(t, 1.4, 0.6);
-  ctx.save(); ctx.globalAlpha = eOut(k2) * (1 - out);
-  textCenter('Entrepreneurs de la Cité  ·  2026', W / 2, 1010 - 12 * (1 - eOut(k2)), '700 34px Montserrat', C.navy);
-  ctx.restore();
+  textCenter('Entrepreneurs de la Cité  ·  2026', W / 2, 1010 - 12 * (1 - eOut(k2)), '700 34px Montserrat', C.navy, eOut(k2) * (1 - out));
 }
 
 const TEXT_LINES = [
@@ -166,190 +241,192 @@ const TEXT_LINES = [
   { str: "d'entreprise dans toute la France", font: '700 38px Montserrat', color: C.navy },
 ];
 function sceneText(t) {
-  const a = prog(t, T_TEXT, 0.01), out = prog(t, T_MAP - 0.7, 0.7);
-  if (a <= 0 || out >= 1) return;
+  const out = prog(t, T_MAP - 0.7, 0.7);
+  if (t < T_TEXT || out >= 1) return;
   ctx.save(); ctx.globalAlpha = 1 - eInOut(out);
-  const ys = [330, 390, 500, 585, 690, 740];
+  const ys = [250, 310, 420, 505, 610, 660];
   TEXT_LINES.forEach((l, i) => {
     const k = eOut(prog(t, T_TEXT + 0.15 + i * 0.28, 0.6));
-    ctx.save(); ctx.globalAlpha *= k;
-    textCenter(l.str, W / 2 + (1 - k) * (i % 2 ? 40 : -40), ys[i], l.font, l.color);
-    ctx.restore();
+    textCenter(l.str, W / 2 + (1 - k) * (i % 2 ? 40 : -40), ys[i], l.font, l.color, k);
   });
-  // petite route pointillée décorative
-  const k = prog(t, T_TEXT + 1.6, 2.2);
+  // le personnage traverse l'écran sur une route pointillée
+  const k = prog(t, T_TEXT + 0.6, T_MAP - T_TEXT - 0.6);
+  const x = mix(-120, W + 120, k), yRoad = 935;
   ctx.setLineDash([2, 18]); ctx.lineCap = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = C.orange;
-  ctx.beginPath(); ctx.moveTo(180, 860); ctx.lineTo(180 + 720 * eInOut(k), 860); ctx.stroke(); ctx.setLineDash([]);
-  if (k > 0) drawPin(180 + 720 * eInOut(k), 862, 1, C.red, 1.3);
+  ctx.beginPath(); ctx.moveTo(0, yRoad + 6); ctx.lineTo(Math.max(0, x), yRoad + 6); ctx.stroke(); ctx.setLineDash([]);
+  drawPerso(x, yRoad, 190, t * 9.5, 1, 1);
   ctx.restore();
+}
+
+/* état du personnage à l'instant t */
+function persoState(t) {
+  const first = STEPS[0];
+  if (t < first.start) return { x: first.from[0], y: first.from[1], walk: 0, dir: 1, alpha: prog(t, T_MAP + 0.3, 0.5), inRE: false };
+  let s = STEPS[0];
+  for (const st of STEPS) if (t >= st.start) s = st;
+  const k = prog(t, s.start, s.travel);
+  if (k >= 1) return { x: s.xy[0], y: s.xy[1], walk: 0, dir: s.dir || 1, alpha: 1, inRE: s.inRE, phase: t * 3 };
+  s.dir = s.xy[0] >= s.from[0] ? 1 : -1;
+  if (s.flight) {
+    const c = flightCtrl(s.from, s.xy), e = eInOut(k);
+    const p = bez(s.from, c, s.xy, e), p2 = bez(s.from, c, s.xy, clamp(e + 0.02));
+    return { plane: true, k, x: p[0], y: p[1], ang: Math.atan2(p2[1] - p[1], p2[0] - p[0]), s, dir: s.dir };
+  }
+  const c = ctrl(s.from, s.xy), e = eInOut(k);
+  const p = bez(s.from, c, s.xy, e);
+  const walk = clamp(Math.min(k, 1 - k) * 8);
+  return { x: p[0], y: p[1], walk, dir: s.dir, alpha: 1, inRE: s.inRE, phase: t * 11 };
 }
 
 function sceneMap(t) {
   const a = prog(t, T_MAP - 0.5, 0.9), out = prog(t, T_OUTRO, 0.8);
   if (a <= 0 || out >= 1) return;
-  ctx.save(); ctx.globalAlpha = eOut(a) * (1 - 0.82 * eInOut(out));
-  // léger zoom d'entrée
+  ctx.save(); ctx.globalAlpha = eOut(a) * (1 - eInOut(out));
   const z = 0.94 + 0.06 * eOut(a);
   ctx.translate(W / 2, H / 2 + 40); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2 - 40);
 
-  // fond des départements
   ctx.lineJoin = 'round';
-  for (const code in PATHS) {
-    if (code === '974') continue;
-    ctx.fillStyle = C.land; ctx.fill(PATHS[code]);
-  }
+  for (const code in PATHS) if (code !== '974') { ctx.fillStyle = C.land; ctx.fill(PATHS[code]); }
   // encart Réunion
-  const reK = eOut(prog(t, T_MAP, 0.8));
-  ctx.save(); ctx.globalAlpha *= reK;
-  roundRect(RE.x, RE.y, RE.w, RE.h, 14); ctx.fillStyle = '#f6f7fb'; ctx.fill();
+  roundRect(RE.x, RE.y, RE.w, RE.h, 16); ctx.fillStyle = '#f6f7fb'; ctx.fill();
   ctx.strokeStyle = C.stroke; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.font = '700 18px Montserrat'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top';
-  ctx.fillText('Île de La Réunion', RE.x + 14, RE.y + 10);
+  ctx.font = '700 19px Montserrat'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  ctx.fillText('Île de La Réunion', RE.x + 16, RE.y + 12);
   ctx.fillStyle = C.land; ctx.fill(PATHS['974']);
-  ctx.restore();
 
-  // départements visités (remplissage)
-  STEPS.forEach(s => {
-    const k = prog(t, s.start + s.dur * 0.45, 0.35);
-    if (k <= 0) return;
-    ctx.fillStyle = hexMix(C.land, C.red, eOut(k)); ctx.fill(PATHS[s.code]);
-  });
-  // contours
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
-  for (const code in PATHS) { if (code !== '974' || reK > 0) ctx.stroke(PATHS[code]); }
-  ctx.strokeStyle = 'rgba(18,25,82,.18)'; ctx.lineWidth = 0.7;
-  for (const code in PATHS) { if (code !== '974') ctx.stroke(PATHS[code]); }
+  // départements colorés à la 1re visite
+  STEPS.forEach(s => s.newDeps.forEach(d => {
+    const k = prog(t, s.arrive, 0.4);
+    if (k > 0) { ctx.fillStyle = hexMix(C.land, C.red, eOut(k)); ctx.fill(PATHS[d]); }
+  }));
+  // revisite : petit flash
+  STEPS.forEach(s => { if (!s.newDeps.length) { const k = prog(t, s.arrive, 0.6); if (k > 0 && k < 1) {
+    ctx.save(); ctx.globalAlpha *= Math.sin(k * Math.PI) * 0.5; ctx.fillStyle = C.orange; s.deps.forEach(d => ctx.fill(PATHS[d])); ctx.restore(); } } });
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
+  for (const code in PATHS) ctx.stroke(PATHS[code]);
+  ctx.strokeStyle = 'rgba(18,25,82,.16)'; ctx.lineWidth = 0.7;
+  for (const code in PATHS) ctx.stroke(PATHS[code]);
 
-  // tracé de la route
-  ctx.setLineDash([1, 11]); ctx.lineCap = 'round'; ctx.lineWidth = 4.5; ctx.strokeStyle = C.navy;
-  let marker = null, prev = null;
+  // traces du chemin (les anciens tronçons s'estompent)
+  ctx.lineCap = 'round';
+  const cur = STEPS.filter(s => t >= s.start).length - 1;
   STEPS.forEach((s, i) => {
-    if (i === 0) { prev = s; return; }
-    const k = eInOut(prog(t, s.start, s.dur * 0.5));
+    const k = eInOut(prog(t, s.start, s.travel));
     if (k <= 0) return;
-    const A = prev.xy, B = s.xy;
-    if (s.code === '974') { prev = s; return; } // saut en avion, dessiné à part
-    const c = ctrl(A, B);
-    ctx.beginPath(); ctx.moveTo(A[0], A[1]);
-    const n = 24; for (let j = 1; j <= n; j++) { const p = bez(A, c, B, k * j / n); ctx.lineTo(p[0], p[1]); }
-    ctx.stroke();
-    if (k < 1) marker = bez(A, c, B, k);
-    prev = s;
+    const age = cur - i;
+    ctx.save();
+    ctx.globalAlpha *= age <= 0 ? 0.9 : Math.max(s.flight ? 0.08 : 0.16, 0.6 - age * 0.12);
+    ctx.strokeStyle = C.navy;
+    if (s.flight) { ctx.setLineDash([7, 9]); ctx.lineWidth = 2.2; }
+    else { ctx.setLineDash([1, 10]); ctx.lineWidth = 4; }
+    const c = s.flight ? flightCtrl(s.from, s.xy) : ctrl(s.from, s.xy);
+    ctx.beginPath(); ctx.moveTo(s.from[0], s.from[1]);
+    for (let j = 1; j <= 30; j++) { const p = bez(s.from, c, s.xy, k * j / 30); ctx.lineTo(p[0], p[1]); }
+    ctx.stroke(); ctx.restore();
   });
   ctx.setLineDash([]);
 
-  // vol vers La Réunion
-  const re = STEPS[STEPS.length - 1], before = STEPS[STEPS.length - 2];
-  const fk = prog(t, re.start, re.dur * 0.5);
-  if (fk > 0 && fk < 1) {
-    const A = before.xy, B = re.xy, c = [A[0] - 260, A[1] + 120];
-    const p = bez(A, c, B, eInOut(fk)), p2 = bez(A, c, B, eInOut(clamp(fk + 0.02)));
-    const ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]);
-    ctx.save(); ctx.setLineDash([6, 10]); ctx.strokeStyle = 'rgba(18,25,82,.45)'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(A[0], A[1]);
-    for (let j = 1; j <= 30; j++) { const q = bez(A, c, B, eInOut(fk) * j / 30); ctx.lineTo(q[0], q[1]); }
-    ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang + Math.PI / 2);
-    ctx.font = '38px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = C.navy; drawPlane(); ctx.restore();
-  }
-
   // épingles
-  const DOT = [C.red, C.green, C.orange, C.yellow];
-  STEPS.forEach(s => {
-    const base = s.start + s.dur * 0.45;
-    const n = s.pins || 1;
-    for (let j = 0; j < n; j++) {
-      const k = prog(t, base + j * 0.12, 0.45);
-      const off = n === 1 ? [0, 0] : [Math.cos(j / n * 6.28 - 1.2) * 13, Math.sin(j / n * 6.28 - 1.2) * 9];
-      ripple(s.xy[0] + off[0], s.xy[1] + off[1], prog(t, base + j * 0.12 + 0.2, 0.7));
-      drawPin(s.xy[0] + off[0], s.xy[1] + off[1], k, (s.code === '69' && j > 0) ? DOT[j] : C.navy);
-    }
-  });
+  STEPS.forEach(s => s.pinXY.forEach((p, j) => {
+    const b = s.arrive + j * 0.12;
+    ripple(p[0], p[1], prog(t, b + 0.15, 0.7));
+    drawPin(p[0], p[1], prog(t, b, 0.45), s.newDeps.length ? C.navy : C.orange);
+  }));
 
-  // marqueur "voyageur"
-  if (marker) {
-    ctx.save(); ctx.beginPath(); ctx.arc(marker[0], marker[1], 11, 0, Math.PI * 2);
-    ctx.fillStyle = C.orange; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
+  // personnage / avion
+  const st = persoState(t);
+  const hMap = 106, hRE = 84;
+  if (st.plane) {
+    const k = st.k;
+    drawPerso(st.s.from[0], st.s.from[1], st.s.from[0] < RE.x + RE.w && st.s.from[1] > RE.y ? hRE : hMap, 0, 0, st.dir, 1 - prog(k, 0, 0.15));
+    drawPlane(st.x, st.y, st.ang, 1.5 * Math.sin(Math.PI * clamp(k * 1.1)) + 0.4);
+    drawPerso(st.s.xy[0], st.s.xy[1], st.s.inRE ? hRE : hMap, 0, 0, 1, prog(k, 0.85, 0.15));
+  } else {
+    drawPerso(st.x, st.y, st.inRE ? hRE : hMap, st.phase || 0, st.walk, st.dir, st.alpha);
   }
 
-  // étiquettes des étapes
-  STEPS.forEach((s, i) => {
-    const kin = prog(t, s.start + s.dur * 0.45, 0.3);
-    const kout = s.key ? prog(t, s.start + s.dur + 0.5, 0.4) : prog(t, s.start + s.dur + 0.05, 0.25);
+  // étiquette au-dessus du personnage
+  STEPS.forEach(s => {
+    const kin = prog(t, s.arrive, 0.3), kout = prog(t, s.arrive + s.stay + 0.15, 0.3);
     if (kin <= 0 || kout >= 1) return;
-    const al = eOut(kin) * (1 - kout);
-    const fs = s.key ? 30 : 19;
-    ctx.save(); ctx.globalAlpha *= al;
-    ctx.font = (s.key ? '34px Anton' : `700 ${fs}px Montserrat`);
-    const label = s.key ? s.name.toUpperCase() : s.name;
-    const tw = ctx.measureText(label).width, ph = s.key ? 50 : 32, pw = tw + (s.key ? 34 : 22);
-    let x = s.xy[0] - pw / 2, y = (s.code === '974' ? RE.y - 12 : s.xy[1] - 42) - ph - (1 - eOut(kin)) * 10;
-    x = clamp(x, 14, W - pw - 14);
+    ctx.save(); ctx.globalAlpha *= eOut(kin) * (1 - kout);
+    ctx.font = '30px Anton';
+    const label = s.lieu.toUpperCase(), tw = ctx.measureText(label).width, ph = 46, pw = tw + 32;
+    const hh = s.inRE ? hRE : hMap;
+    let x = clamp(s.xy[0] - pw / 2, 14, W - pw - 14), y = s.xy[1] - hh - 22 - ph - (1 - eOut(kin)) * 10;
+    if (y < 175) y = s.xy[1] + 16;
     ctx.shadowColor = 'rgba(18,25,82,.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
-    roundRect(x, y, pw, ph, ph / 2); ctx.fillStyle = s.key ? C.navy : '#ffffff'; ctx.fill();
+    roundRect(x, y, pw, ph, ph / 2); ctx.fillStyle = C.navy; ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = s.key ? '#fff' : C.navy; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, x + pw / 2, y + ph / 2 + (s.key ? 1 : 1));
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + pw / 2, y + ph / 2 + 1);
     ctx.restore();
   });
   ctx.restore();
 
-  // bandeau haut : titre + compteur (hors zoom)
+  // ---- bandeau haut (hors zoom) ----
   ctx.save(); ctx.globalAlpha = eOut(a) * (1 - eInOut(out));
-  const hy = 30 - (1 - eOut(a)) * 30;
-  if (logo.complete) ctx.drawImage(logo, 26, hy - 6, 150, 150);
-  ctx.font = '52px Anton'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top';
-  ctx.fillText('SUR LA ROUTE DES TERRITOIRES', 190, hy + 14);
-  ctx.font = '600 22px Montserrat'; ctx.fillStyle = '#4a5078';
-  ctx.fillText('Prévenir les risques, au plus près des entrepreneurs', 192, hy + 84);
-  // compteur
-  const done = STEPS.filter(s => t >= s.start + s.dur * 0.45).length;
-  const last = STEPS.filter(s => t >= s.start + s.dur * 0.45).pop();
-  const bump = last ? 1 + 0.18 * (1 - eOut(prog(t, last.start + last.dur * 0.45, 0.35))) : 1;
-  const cx = 140, cy = 262;
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(bump, bump);
-  ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); ctx.fillStyle = C.red; ctx.fill();
-  ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.stroke();
-  textCenter(String(done), 0, -9, '58px Anton', '#fff');
-  textCenter('TERRITOIRES', 0, 33, '800 13px Montserrat', '#fff');
+  const hy = 26 - (1 - eOut(a)) * 30;
+  ctx.drawImage(logo, 22, hy - 6, 150, 150);
+  ctx.font = '50px Anton'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  ctx.fillText('SUR LA ROUTE DES TERRITOIRES', 186, hy + 6);
+  // carte "étape en cours"
+  const arrived = STEPS.filter(s => t >= s.arrive);
+  const last = arrived[arrived.length - 1];
+  if (last) {
+    const k = eOut(prog(t, last.arrive, 0.35));
+    ctx.save(); ctx.globalAlpha *= k;
+    const x0 = 188, y0 = hy + 76 + (1 - k) * 8;
+    ctx.font = '26px Anton';
+    const num = `ÉTAPE ${last.n}`, nw = ctx.measureText(num).width + 26;
+    roundRect(x0, y0, nw, 40, 20); ctx.fillStyle = C.red; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(num, x0 + 13, y0 + 21);
+    ctx.font = '800 25px Montserrat'; ctx.fillStyle = C.navy;
+    ctx.fillText(last.lieu, x0 + nw + 14, y0 + 21);
+    const lw = ctx.measureText(last.lieu).width;
+    ctx.font = '600 19px Montserrat'; ctx.fillStyle = '#6a7096';
+    ctx.fillText('· ' + last.sub, x0 + nw + 22 + lw, y0 + 22);
+    ctx.restore();
+  }
+  // compteurs
+  const bumpOf = cond => { const l = STEPS.filter(s => t >= s.arrive && cond(s)).pop(); return l ? 1 + 0.18 * (1 - eOut(prog(t, l.arrive, 0.35))) : 1; };
+  const counter = (cx, cy, r, val, lbl, col, bump) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(bump, bump);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
+    textCenter(String(val), 0, -8, '50px Anton', '#fff');
+    textCenter(lbl, 0, 29, '800 12px Montserrat', '#fff');
+    ctx.restore();
+  };
+  counter(88, 262, 60, last ? last.n : 0, 'ÉTAPES', C.navy, bumpOf(() => true));
+  counter(222, 262, 60, last ? last.nbTerr : 0, 'TERRITOIRES', C.red, bumpOf(s => s.newDeps.length > 0));
   ctx.restore();
-  ctx.restore();
-}
-function drawPlane() {
-  ctx.beginPath();
-  ctx.moveTo(0, -18); ctx.quadraticCurveTo(4, -14, 4, -6); ctx.lineTo(18, 4); ctx.lineTo(18, 8); ctx.lineTo(4, 3);
-  ctx.lineTo(3, 13); ctx.lineTo(8, 17); ctx.lineTo(8, 20); ctx.lineTo(0, 17); ctx.lineTo(-8, 20); ctx.lineTo(-8, 17);
-  ctx.lineTo(-3, 13); ctx.lineTo(-4, 3); ctx.lineTo(-18, 8); ctx.lineTo(-18, 4); ctx.lineTo(-4, -6); ctx.quadraticCurveTo(-4, -14, 0, -18);
-  ctx.fillStyle = C.navy; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
 }
 
 function sceneOutro(t) {
   const a = prog(t, T_OUTRO + 0.3, 0.6);
   if (a <= 0) return;
   ctx.save();
-  ctx.globalAlpha = eOut(a) * 0.9; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = eOut(a) * 0.92; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
   ctx.globalAlpha = 1;
   const stat = (x, y, big, small, d, col) => {
     const k = eOut(prog(t, T_OUTRO + d, 0.7));
     ctx.save(); ctx.globalAlpha = k; ctx.translate(x, y + (1 - k) * 30);
     ctx.beginPath(); ctx.arc(0, 0, 128, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
-    textCenter(big, 0, -18, '92px Anton', '#fff');
-    textCenter(small[0], 0, 52, '800 20px Montserrat', '#fff');
-    textCenter(small[1], 0, 78, '800 20px Montserrat', '#fff');
+    textCenter(big, 0, -18, '96px Anton', '#fff');
+    textCenter(small[0], 0, 56, '800 20px Montserrat', '#fff');
+    textCenter(small[1], 0, 82, '800 20px Montserrat', '#fff');
     ctx.restore();
   };
-  textCenter('DEPUIS JANVIER 2026', W / 2, 150, '54px Anton', C.navy, eOut(prog(t, T_OUTRO + 0.4, 0.6)));
-  stat(W / 2 - 160, 370, '20+', ['ÉVÉNEMENTS', ''], 0.7, C.navy);
-  stat(W / 2 + 160, 370, '~30', ['TERRITOIRES', 'PARCOURUS'], 0.95, C.red);
+  textCenter('DEPUIS JANVIER 2026', W / 2, 140, '54px Anton', C.navy, eOut(prog(t, T_OUTRO + 0.4, 0.6)));
+  stat(W / 2 - 160, 350, String(NB_ETAPES), ['ÉTAPES', ''], 0.7, C.navy);
+  stat(W / 2 + 160, 350, String(NB_TERR), ['TERRITOIRES', 'PARCOURUS'], 0.95, C.red);
   const k3 = eOut(prog(t, T_OUTRO + 1.6, 0.8));
-  textCenter('La prévention des risques,', W / 2, 590, '700 36px Montserrat', C.navy, k3);
-  textCenter('avant tout un sujet de terrain.', W / 2, 638, '700 36px Montserrat', C.navy, k3);
+  textCenter('La prévention des risques,', W / 2, 565, '700 36px Montserrat', C.navy, k3);
+  textCenter('avant tout un sujet de terrain.', W / 2, 613, '700 36px Montserrat', C.navy, k3);
   const k4 = eOut(prog(t, T_OUTRO + 2.4, 0.9));
-  if (logo.complete) {
-    ctx.save(); ctx.globalAlpha = k4; const s = 300 * (0.85 + 0.15 * k4);
-    ctx.drawImage(logo, W / 2 - s / 2, 860 - s / 2, s, s); ctx.restore();
-  }
+  ctx.save(); ctx.globalAlpha = k4; const s = 330 * (0.85 + 0.15 * k4);
+  ctx.drawImage(logo, W / 2 - s / 2, 850 - s / 2, s, s); ctx.restore();
   ctx.restore();
 }
 
@@ -357,24 +434,22 @@ function render(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   sceneMap(t); sceneIntro(t); sceneText(t); sceneOutro(t);
-  // fondu final
   const f = prog(t, DURATION - 0.5, 0.5);
   if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
 }
 window.render = render;
+const imgReady = i => new Promise(r => i.complete ? r() : (i.onload = r));
 window.ready = Promise.all([
   document.fonts.load('40px Anton'), document.fonts.load('500 20px Montserrat'),
   document.fonts.load('700 20px Montserrat'), document.fonts.load('800 20px Montserrat'),
-  new Promise(r => logo.complete ? r() : (logo.onload = r)),
+  imgReady(logo), imgReady(persoTop),
 ]);
 
-// Lecture dans le navigateur
 let startAt = null;
 function loop(now) {
   if (window.__export) return;
   if (startAt === null) startAt = now;
-  const t = (now - startAt) / 1000;
-  render(Math.min(t, DURATION));
+  render(Math.min((now - startAt) / 1000, DURATION));
   requestAnimationFrame(loop);
 }
 window.ready.then(() => requestAnimationFrame(loop));
