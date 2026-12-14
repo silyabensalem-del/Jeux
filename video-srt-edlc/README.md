@@ -15,4 +15,4 @@ Le personnage est découpé du logo (`assets/perso-haut.png`, `assets/perso-comp
 Dans `index.html`, tableau `STEPS` : ordre des étapes, lieu affiché, départements à colorer, coordonnées des épingles.
 Puis régénérer : `node export.js 30 SRT-EDLC-sur-la-route-des-territoires.mp4` (Playwright + ffmpeg).
 
-Fond de carte : [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson) · Polices : Anton, Montserrat (OFL).
+Fond de carte : [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson) · Polices : Poppins (titres), Open Sans (textes) (OFL). Logos : `assets/logo.png` (SRT), `assets/logo-edlc.png` (EDLC).

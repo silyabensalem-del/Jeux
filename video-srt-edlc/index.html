@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <title>EDLC – Sur la route des territoires (animation)</title>
 <style>
-  @font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2) format("woff2"); }
-  @font-face { font-family: Montserrat; font-weight: 500; src: url(assets/montserrat-latin-500-normal.woff2) format("woff2"); }
-  @font-face { font-family: Montserrat; font-weight: 700; src: url(assets/montserrat-latin-700-normal.woff2) format("woff2"); }
-  @font-face { font-family: Montserrat; font-weight: 800; src: url(assets/montserrat-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: Poppins; font-weight: 600; src: url(assets/poppins-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: Poppins; font-weight: 700; src: url(assets/poppins-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: Poppins; font-weight: 800; src: url(assets/poppins-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: 'Open Sans'; font-weight: 400; src: url(assets/open-sans-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: 'Open Sans'; font-weight: 600; src: url(assets/open-sans-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: 'Open Sans'; font-weight: 700; src: url(assets/open-sans-latin-700-normal.woff2) format("woff2"); }
   html, body { margin: 0; background: #1b1f3a; height: 100%; }
   body { display: flex; align-items: center; justify-content: center; }
   canvas { width: min(100vw, 100vh); height: min(100vw, 100vh); background: #fff; }
@@ -39,7 +41,7 @@ const STEPS = [
   { lieu: 'Bordeaux', sub: 'Gironde', deps: ['33'], pins: [R.bordeaux] },
   { lieu: 'Avignon', sub: 'Vaucluse', deps: ['84'], pins: [[4.81, 43.95]] },
   { lieu: 'Digne-les-Bains', sub: 'Alpes-de-Haute-Provence', deps: ['04'], pins: [[6.24, 44.09]] },
-  { lieu: 'Villeurbanne', sub: 'Rhône · retour', deps: ['69'], pins: [R.villeurbanne] },
+  { lieu: 'Villeurbanne', sub: 'Rhône', deps: ['69'], pins: [R.villeurbanne] },
   { lieu: 'Saint-Priest', sub: 'Rhône', deps: ['69'], pins: [R.saintPriest] },
   { lieu: 'Marseille', sub: 'Bouches-du-Rhône', deps: ['13'], pins: [R.marseille] },
   { lieu: 'Aix-les-Bains', sub: 'Savoie', deps: ['73'], pins: [[5.91, 45.69]] },
@@ -54,14 +56,14 @@ const STEPS = [
   { lieu: 'Givors', sub: 'Rhône', deps: ['69'], pins: [R.givors] },
   { lieu: 'Troyes', sub: 'Aube', deps: ['10'], pins: [[4.07, 48.30]] },
   { lieu: 'Reims', sub: 'Marne', deps: ['51'], pins: [[4.03, 49.26]] },
-  { lieu: 'Marseille', sub: 'Bouches-du-Rhône · retour', deps: ['13'], pins: [R.marseille] },
+  { lieu: 'Marseille', sub: 'Bouches-du-Rhône', deps: ['13'], pins: [R.marseille] },
   { lieu: 'Étang-Salé', sub: 'Île de La Réunion', deps: ['974'], pins: [R.etangSale] },
-  { lieu: 'Bordeaux', sub: 'Gironde · retour', deps: ['33'], pins: [R.bordeaux] },
+  { lieu: 'Bordeaux', sub: 'Gironde', deps: ['33'], pins: [R.bordeaux] },
   { lieu: 'Centre-Val de Loire', sub: 'Région', deps: ['37', '41', '28', '36', '18'], pins: [[1.33, 47.59], [0.69, 47.39], [1.49, 48.45], [1.69, 46.81], [2.40, 47.08]] },
   { lieu: 'Dunkerque', sub: 'Nord · Hauts-de-France', deps: ['59'], pins: [[2.38, 51.03]] },
   { lieu: 'Paris', sub: 'Île-de-France', deps: ['75'], pins: [[2.35, 48.86]] },
-  { lieu: 'Île de La Réunion', sub: 'Océan Indien · retour', deps: ['974'], pins: [R.reunion] },
-  { lieu: 'Bordeaux', sub: 'Gironde · retour', deps: ['33'], pins: [R.bordeaux] },
+  { lieu: 'Île de La Réunion', sub: 'Océan Indien', deps: ['974'], pins: [R.reunion] },
+  { lieu: 'Bordeaux', sub: 'Gironde', deps: ['33'], pins: [R.bordeaux] },
   { lieu: 'Nancy & Metz', sub: 'Lorraine', deps: ['54', '57'], pins: [[6.18, 48.69], [6.18, 49.12]] },
   { lieu: 'Auxerre', sub: 'Yonne', deps: ['89'], pins: [[3.57, 47.80]] },
   { lieu: 'Bretagne', sub: 'Finistère', deps: ['29'], pins: [[-4.10, 48.20]] },
@@ -70,10 +72,10 @@ const STEPS = [
   { lieu: 'Saint-Nazaire', sub: 'Loire-Atlantique', deps: ['44'], pins: [[-2.21, 47.27]] },
   { lieu: 'Charleville-Mézières', sub: 'Ardennes', deps: ['08'], pins: [[4.72, 49.77]] },
   { lieu: 'Dreux', sub: 'Eure-et-Loir', deps: ['28'], pins: [[1.37, 48.74]] },
-  { lieu: 'Île de La Réunion', sub: 'Océan Indien · retour', deps: ['974'], pins: [R.reunion] },
+  { lieu: 'Île de La Réunion', sub: 'Océan Indien', deps: ['974'], pins: [R.reunion] },
   { lieu: 'Lyon', sub: 'Rhône', deps: ['69'], pins: [R.lyon] },
   { lieu: 'Saint-Fons', sub: 'Rhône', deps: ['69'], pins: [R.saintFons] },
-  { lieu: 'Givors', sub: 'Rhône · retour', deps: ['69'], pins: [R.givors] },
+  { lieu: 'Givors', sub: 'Rhône', deps: ['69'], pins: [R.givors] },
 ];
 
 /* ===================== PROJECTION ===================== */
@@ -104,9 +106,11 @@ for (const code in GEO) {
 const T_TEXT = 3.6, T_MAP = 10.2;
 const START_POS = P([-3.2, 43.75]); // le personnage arrive depuis l'océan
 let tc = T_MAP + 1.0, prevXY = START_POS, prevRE = false;
-const seenDeps = new Set(), pinCount = {};
+const seenDeps = new Set(), pinCount = {}, visitCount = {};
 STEPS.forEach((s, i) => {
   s.n = i + 1;
+  visitCount[s.lieu] = (visitCount[s.lieu] || 0) + 1;
+  if (visitCount[s.lieu] > 1) s.sub += ` · ${visitCount[s.lieu]}e fois`;
   s.pinXY = s.pins.map(ll => {
     const key = ll.join(','), k = pinCount[key] = (pinCount[key] || 0) + 1;
     const [x, y] = P(ll);
@@ -144,7 +148,9 @@ function hexMix(h1, h2, k) {
 }
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const loadImg = src => { const i = new Image(); i.src = src; return i; };
-const logo = loadImg('assets/logo.png'), persoTop = loadImg('assets/perso-haut.png');
+const logo = loadImg('assets/logo.png'), persoTop = loadImg('assets/perso-haut.png'), logoEDLC = loadImg('assets/logo-edlc.png');
+const EDLC_RATIO = 416 / 1079;
+function drawEDLC(cx, cy, w, alpha = 1) { if (alpha <= 0) return; ctx.save(); ctx.globalAlpha *= alpha; const h = w * EDLC_RATIO; ctx.drawImage(logoEDLC, cx - w / 2, cy - h / 2, w, h); ctx.restore(); }
 
 function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function textCenter(str, x, y, font, color, alpha = 1) {
@@ -228,30 +234,44 @@ function sceneIntro(t) {
   const k = prog(t, 0.1, 1.1), out = prog(t, T_TEXT - 0.6, 0.6);
   if (out >= 1) return;
   ctx.save();
-  const s = 0.55 + 0.45 * eBack(k) + 0.04 * prog(t, 1, 3), size = 820 * s;
+  const s = 0.55 + 0.45 * eBack(k) + 0.04 * prog(t, 1, 3), size = 780 * s;
   ctx.globalAlpha = clamp(k * 2) * (1 - out);
-  ctx.drawImage(logo, W / 2 - size / 2, H / 2 - size / 2 - 20, size, size);
+  ctx.drawImage(logo, W / 2 - size / 2, H / 2 - size / 2 - 60, size, size);
   ctx.restore();
-  const k2 = prog(t, 1.4, 0.6);
-  textCenter('Entrepreneurs de la Cité  ·  2026', W / 2, 1010 - 12 * (1 - eOut(k2)), '700 34px Montserrat', C.navy, eOut(k2) * (1 - out));
+  const k2 = eOut(prog(t, 1.3, 0.7));
+  drawEDLC(W / 2, 985 - 14 * (1 - k2), 300, k2 * (1 - out));
 }
 
-const TEXT_LINES = [
-  { str: 'En 2026, Entrepreneurs de la Cité', font: '800 44px Montserrat', color: C.navy },
-  { str: "s'est lancé un défi :", font: '800 44px Montserrat', color: C.navy },
-  { str: 'ALLER À LA RENCONTRE', font: '76px Anton', color: C.red },
-  { str: 'DES RÉSEAUX', font: '76px Anton', color: C.red },
-  { str: "d'accompagnement à la création", font: '700 38px Montserrat', color: C.navy },
-  { str: "d'entreprise dans toute la France", font: '700 38px Montserrat', color: C.navy },
+// Une ligne = liste de [texte, couleur] ; la phrase reste continue, le passage clé en rouge
+const PHRASE_LINES = [
+  [['En 2026, Entrepreneurs de la Cité', C.navy]],
+  [['s\u2019est lancé un défi\u00a0:', C.navy]],
+  [['aller à la rencontre des réseaux', C.red]],
+  [['d\u2019accompagnement à la création', C.navy]],
+  [['d\u2019entreprise dans toute la France.', C.navy]],
 ];
+const TXT_FONT = '700 50px Poppins', TXT_LH = 72;
+let TXT_LINES = null;
+function layoutPhrase() {
+  ctx.font = TXT_FONT;
+  return PHRASE_LINES.map(segs => {
+    const words = segs.map(([w, col]) => ({ w, col, width: ctx.measureText(w).width }));
+    return { words, sp: 0, width: words.reduce((a, o) => a + o.width, 0) };
+  });
+}
 function sceneText(t) {
   const out = prog(t, T_MAP - 0.7, 0.7);
   if (t < T_TEXT || out >= 1) return;
+  if (!TXT_LINES) TXT_LINES = layoutPhrase();
   ctx.save(); ctx.globalAlpha = 1 - eInOut(out);
-  const ys = [250, 310, 420, 505, 610, 660];
-  TEXT_LINES.forEach((l, i) => {
-    const k = eOut(prog(t, T_TEXT + 0.15 + i * 0.28, 0.6));
-    textCenter(l.str, W / 2 + (1 - k) * (i % 2 ? 40 : -40), ys[i], l.font, l.color, k);
+  const y0 = 440 - (TXT_LINES.length - 1) * TXT_LH / 2;
+  ctx.font = TXT_FONT; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  TXT_LINES.forEach((l, i) => {
+    const k = eOut(prog(t, T_TEXT + 0.15 + i * 0.3, 0.6));
+    ctx.save(); ctx.globalAlpha *= k;
+    let x = (W - l.width) / 2; const y = y0 + i * TXT_LH + (1 - k) * 18;
+    l.words.forEach(o => { ctx.fillStyle = o.col; ctx.fillText(o.w, x, y); x += o.width + l.sp; });
+    ctx.restore();
   });
   // le personnage traverse l'écran sur une route pointillée
   const k = prog(t, T_TEXT + 0.6, T_MAP - T_TEXT - 0.6);
@@ -294,7 +314,7 @@ function sceneMap(t) {
   // encart Réunion
   roundRect(RE.x, RE.y, RE.w, RE.h, 16); ctx.fillStyle = '#f6f7fb'; ctx.fill();
   ctx.strokeStyle = C.stroke; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.font = '700 19px Montserrat'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  ctx.font = "600 18px 'Open Sans'"; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
   ctx.fillText('Île de La Réunion', RE.x + 16, RE.y + 12);
   ctx.fillStyle = C.land; ctx.fill(PATHS['974']);
 
@@ -354,8 +374,8 @@ function sceneMap(t) {
     const kin = prog(t, s.arrive, 0.3), kout = prog(t, s.arrive + s.stay + 0.15, 0.3);
     if (kin <= 0 || kout >= 1) return;
     ctx.save(); ctx.globalAlpha *= eOut(kin) * (1 - kout);
-    ctx.font = '30px Anton';
-    const label = s.lieu.toUpperCase(), tw = ctx.measureText(label).width, ph = 46, pw = tw + 32;
+    ctx.font = '700 24px Poppins';
+    const label = s.lieu, tw = ctx.measureText(label).width, ph = 46, pw = tw + 32;
     const hh = s.inRE ? hRE : hMap;
     let x = clamp(s.xy[0] - pw / 2, 14, W - pw - 14), y = s.xy[1] - hh - 22 - ph - (1 - eOut(kin)) * 10;
     if (y < 175) y = s.xy[1] + 16;
@@ -372,8 +392,9 @@ function sceneMap(t) {
   ctx.save(); ctx.globalAlpha = eOut(a) * (1 - eInOut(out));
   const hy = 26 - (1 - eOut(a)) * 30;
   ctx.drawImage(logo, 22, hy - 6, 150, 150);
-  ctx.font = '50px Anton'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-  ctx.fillText('SUR LA ROUTE DES TERRITOIRES', 186, hy + 6);
+  ctx.font = '800 40px Poppins'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  ctx.fillText('Sur la route des territoires', 186, hy + 10);
+  drawEDLC(W - 130, hy + 42, 220);
   // carte "étape en cours"
   const arrived = STEPS.filter(s => t >= s.arrive);
   const last = arrived[arrived.length - 1];
@@ -381,15 +402,15 @@ function sceneMap(t) {
     const k = eOut(prog(t, last.arrive, 0.35));
     ctx.save(); ctx.globalAlpha *= k;
     const x0 = 188, y0 = hy + 76 + (1 - k) * 8;
-    ctx.font = '26px Anton';
+    ctx.font = '700 21px Poppins';
     const num = `ÉTAPE ${last.n}`, nw = ctx.measureText(num).width + 26;
     roundRect(x0, y0, nw, 40, 20); ctx.fillStyle = C.red; ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(num, x0 + 13, y0 + 21);
-    ctx.font = '800 25px Montserrat'; ctx.fillStyle = C.navy;
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(num, x0 + 13, y0 + 22);
+    ctx.font = '700 24px Poppins'; ctx.fillStyle = C.navy;
     ctx.fillText(last.lieu, x0 + nw + 14, y0 + 21);
     const lw = ctx.measureText(last.lieu).width;
-    ctx.font = '600 19px Montserrat'; ctx.fillStyle = '#6a7096';
-    ctx.fillText('· ' + last.sub, x0 + nw + 22 + lw, y0 + 22);
+    ctx.font = "400 19px 'Open Sans'"; ctx.fillStyle = '#5d6388';
+    ctx.fillText('· ' + last.sub, x0 + nw + 22 + lw, y0 + 23);
     ctx.restore();
   }
   // compteurs
@@ -398,8 +419,8 @@ function sceneMap(t) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(bump, bump);
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
-    textCenter(String(val), 0, -8, '50px Anton', '#fff');
-    textCenter(lbl, 0, 29, '800 12px Montserrat', '#fff');
+    textCenter(String(val), 0, -6, '700 40px Poppins', '#fff');
+    textCenter(lbl, 0, 28, "700 11px 'Open Sans'", '#fff');
     ctx.restore();
   };
   counter(88, 262, 60, last ? last.n : 0, 'ÉTAPES', C.navy, bumpOf(() => true));
@@ -417,20 +438,22 @@ function sceneOutro(t) {
     const k = eOut(prog(t, T_OUTRO + d, 0.7));
     ctx.save(); ctx.globalAlpha = k; ctx.translate(x, y + (1 - k) * 30);
     ctx.beginPath(); ctx.arc(0, 0, 128, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
-    textCenter(big, 0, -18, '96px Anton', '#fff');
-    textCenter(small[0], 0, 56, '800 20px Montserrat', '#fff');
-    textCenter(small[1], 0, 82, '800 20px Montserrat', '#fff');
+    textCenter(big, 0, -14, '800 86px Poppins', '#fff');
+    textCenter(small[0], 0, 56, "700 19px 'Open Sans'", '#fff');
+    textCenter(small[1], 0, 80, "700 19px 'Open Sans'", '#fff');
     ctx.restore();
   };
-  textCenter('DEPUIS JANVIER 2026', W / 2, 140, '54px Anton', C.navy, eOut(prog(t, T_OUTRO + 0.4, 0.6)));
+  textCenter('Depuis janvier 2026', W / 2, 135, '800 50px Poppins', C.navy, eOut(prog(t, T_OUTRO + 0.4, 0.6)));
   stat(W / 2 - 160, 350, String(NB_ETAPES), ['ÉTAPES', ''], 0.7, C.navy);
   stat(W / 2 + 160, 350, String(NB_TERR), ['TERRITOIRES', 'PARCOURUS'], 0.95, C.red);
   const k3 = eOut(prog(t, T_OUTRO + 1.6, 0.8));
-  textCenter('La prévention des risques,', W / 2, 565, '700 36px Montserrat', C.navy, k3);
-  textCenter('avant tout un sujet de terrain.', W / 2, 613, '700 36px Montserrat', C.navy, k3);
+  textCenter('La prévention des risques,', W / 2, 560, "600 34px 'Open Sans'", C.navy, k3);
+  textCenter('avant tout un sujet de terrain.', W / 2, 606, "600 34px 'Open Sans'", C.navy, k3);
   const k4 = eOut(prog(t, T_OUTRO + 2.4, 0.9));
-  ctx.save(); ctx.globalAlpha = k4; const s = 330 * (0.85 + 0.15 * k4);
-  ctx.drawImage(logo, W / 2 - s / 2, 850 - s / 2, s, s); ctx.restore();
+  ctx.save(); ctx.globalAlpha = k4; const s = 270 * (0.85 + 0.15 * k4);
+  ctx.drawImage(logo, W / 2 - s / 2, 790 - s / 2, s, s); ctx.restore();
+  const k5 = eOut(prog(t, T_OUTRO + 2.9, 0.8));
+  drawEDLC(W / 2, 995 - (1 - k5) * 12, 290, k5);
   ctx.restore();
 }
 
@@ -444,9 +467,9 @@ function render(t) {
 window.render = render;
 const imgReady = i => new Promise(r => i.complete ? r() : (i.onload = r));
 window.ready = Promise.all([
-  document.fonts.load('40px Anton'), document.fonts.load('500 20px Montserrat'),
-  document.fonts.load('700 20px Montserrat'), document.fonts.load('800 20px Montserrat'),
-  imgReady(logo), imgReady(persoTop),
+  ...['600', '700', '800'].map(w => document.fonts.load(w + ' 20px Poppins')),
+  ...['400', '600', '700'].map(w => document.fonts.load(w + " 20px 'Open Sans'")),
+  imgReady(logo), imgReady(persoTop), imgReady(logoEDLC),
 ]);
 
 let startAt = null;
