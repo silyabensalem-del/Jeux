@@ -385,8 +385,7 @@ function sceneMap(t) {
   ctx.save(); ctx.globalAlpha = eOut(a) * (1 - eInOut(out));
   const hy = 26 - (1 - eOut(a)) * 30;
   ctx.drawImage(logo, 22, hy - 6, 150, 150);
-  ctx.font = '800 40px Poppins'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-  ctx.fillText('Sur la route des territoires', 186, hy + 10);
+  ctx.textAlign = 'left';
   drawEDLC(W - 130, hy + 42, 220);
   // carte "étape en cours"
   const arrived = STEPS.filter(s => t >= s.arrive);
@@ -394,16 +393,15 @@ function sceneMap(t) {
   if (last) {
     const k = eOut(prog(t, last.arrive, 0.35));
     ctx.save(); ctx.globalAlpha *= k;
-    const x0 = 188, y0 = hy + 76 + (1 - k) * 8;
-    ctx.font = '700 21px Poppins';
-    const num = `ÉTAPE ${last.n}`, nw = ctx.measureText(num).width + 26;
-    roundRect(x0, y0, nw, 40, 20); ctx.fillStyle = C.red; ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(num, x0 + 13, y0 + 22);
-    ctx.font = '700 24px Poppins'; ctx.fillStyle = C.navy;
-    ctx.fillText(last.lieu, x0 + nw + 14, y0 + 21);
-    const lw = ctx.measureText(last.lieu).width;
-    ctx.font = "400 19px 'Open Sans'"; ctx.fillStyle = '#5d6388';
-    ctx.fillText('· ' + last.sub, x0 + nw + 22 + lw, y0 + 23);
+    const x0 = 196, y0 = hy + 26 + (1 - k) * 8;
+    ctx.font = '700 22px Poppins';
+    const num = `ÉTAPE ${last.n}`, nw = ctx.measureText(num).width + 28;
+    roundRect(x0, y0 + 2, nw, 42, 21); ctx.fillStyle = C.red; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(num, x0 + 14, y0 + 25);
+    ctx.font = '700 32px Poppins'; ctx.fillStyle = C.navy;
+    ctx.fillText(last.lieu, x0 + nw + 16, y0 + 24);
+    ctx.font = "400 21px 'Open Sans'"; ctx.fillStyle = '#5d6388';
+    ctx.fillText(last.sub, x0, y0 + 74);
     ctx.restore();
   }
   // compteurs
@@ -416,8 +414,8 @@ function sceneMap(t) {
     textCenter(lbl, 0, 28, "700 11px 'Open Sans'", '#fff');
     ctx.restore();
   };
-  counter(88, 262, 60, last ? last.n : 0, 'ÉTAPES', C.navy, bumpOf(() => true));
-  counter(222, 262, 60, last ? last.nbTerr : 0, 'TERRITOIRES', C.red, bumpOf(s => s.newDeps.length > 0));
+  counter(92, 600, 58, last ? last.n : 0, 'ÉTAPES', C.navy, bumpOf(() => true));
+  counter(220, 600, 58, last ? last.nbTerr : 0, 'TERRITOIRES', C.red, bumpOf(s => s.newDeps.length > 0));
   ctx.restore();
 }
 
