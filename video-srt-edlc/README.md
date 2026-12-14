@@ -1,13 +1,13 @@
 # SRT EDLC – « Sur la route des territoires » (mini-vidéo animée)
 
-- **Vidéo finale** : `SRT-EDLC-sur-la-route-des-territoires.mp4` (1080×1080, 30 i/s, ~67 s, sans son)
+- **Vidéo finale** : `SRT-EDLC-sur-la-route-des-territoires.mp4` (1080×1080, 30 i/s, ~71 s, sans son)
 - **Aperçu dans le navigateur** : ouvrir `index.html` (bouton « Rejouer »)
 
 ## Déroulé
 1. Logo (0–3,6 s)
 2. Texte du défi 2026 (3,6–9,6 s)
-3. Carte : le personnage du logo marche d'étape en étape (36 étapes, dans l'ordre chronologique) ; chaque nouveau département se colore en rouge, les retours ajoutent une épingle orange ; trajets en avion vers / depuis La Réunion ; compteurs « étapes » et « territoires »
-4. Conclusion : « 36 étapes · 31 territoires », message de prévention, logo
+3. Carte : le personnage du logo marche d'étape en étape (39 étapes, dans l'ordre chronologique) ; chaque nouveau département se colore en rouge, les retours ajoutent une épingle orange ; trajets en avion vers / depuis La Réunion ; compteurs « étapes » et « territoires »
+4. Conclusion : « 39 étapes · 33 territoires », message de prévention, logo
 
 Le personnage est découpé du logo (`assets/perso-haut.png`, `assets/perso-complet.png`) ; ses jambes sont redessinées pour l'animation de marche.
 
