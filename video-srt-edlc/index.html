@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>EDLC – Sur la route des territoires (animation)</title>
+<style>
+  @font-face { font-family: Anton; src: url(assets/anton-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: Montserrat; font-weight: 500; src: url(assets/montserrat-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: Montserrat; font-weight: 700; src: url(assets/montserrat-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: Montserrat; font-weight: 800; src: url(assets/montserrat-latin-800-normal.woff2) format("woff2"); }
+  html, body { margin: 0; background: #1b1f3a; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { width: min(100vw, 100vh); height: min(100vw, 100vh); background: #fff; }
+  #replay { position: fixed; bottom: 12px; right: 12px; font: 600 14px sans-serif; padding: 8px 14px; border: 0; border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<button id="replay">↻ Rejouer</button>
+<script src="geo-data.js"></script>
+<script>
+/* ===================== RÉGLAGES ===================== */
+const W = 1080, H = 1080;
+const C = {
+  navy: '#121952', red: '#d62f35', orange: '#e2774f', green: '#3e9a7c',
+  yellow: '#ecc25b', land: '#eef0f6', stroke: '#c9cede', bg: '#ffffff'
+};
+// Étapes : code département, nom affiché, ville-épingle [lon, lat], nb d'épingles, "key" = étape mise en avant
+const STEPS = [
+  { code: '75', name: 'Paris', ll: [2.35, 48.86], key: true },
+  { code: '59', name: 'Nord', ll: [3.06, 50.63] },
+  { code: '08', name: 'Ardennes', ll: [4.72, 49.77] },
+  { code: '51', name: 'Marne', ll: [4.03, 49.26] },
+  { code: '10', name: 'Aube', ll: [4.07, 48.30] },
+  { code: '57', name: 'Moselle', ll: [6.18, 49.12] },
+  { code: '54', name: 'Meurthe-et-Moselle', ll: [6.18, 48.69] },
+  { code: '67', name: 'Bas-Rhin', ll: [7.75, 48.58] },
+  { code: '68', name: 'Haut-Rhin', ll: [7.34, 47.95] },
+  { code: '89', name: 'Yonne', ll: [3.57, 47.80] },
+  { code: '69', name: 'Lyon', ll: [4.84, 45.76], pins: 4, key: true },
+  { code: '42', name: 'Loire', ll: [4.39, 45.44] },
+  { code: '63', name: 'Puy-de-Dôme', ll: [3.08, 45.78] },
+  { code: '26', name: 'Drôme', ll: [4.89, 44.93] },
+  { code: '04', name: 'Alpes-de-Haute-Provence', ll: [6.24, 44.09] },
+  { code: '06', name: 'Nice', ll: [7.26, 43.70], key: true },
+  { code: '83', name: 'Var', ll: [6.05, 43.25] },
+  { code: '13', name: 'Marseille', ll: [5.37, 43.30], key: true },
+  { code: '31', name: 'Haute-Garonne', ll: [1.44, 43.60] },
+  { code: '64', name: 'Pyrénées-Atlantiques', ll: [-0.37, 43.30] },
+  { code: '33', name: 'Bordeaux', ll: [-0.58, 44.84], pins: 3, key: true },
+  { code: '79', name: 'Deux-Sèvres', ll: [-0.46, 46.32] },
+  { code: '44', name: 'Loire-Atlantique', ll: [-1.55, 47.22] },
+  { code: '29', name: 'Bretagne', ll: [-4.10, 48.20], key: true },
+  { code: '37', name: 'Indre-et-Loire', ll: [0.69, 47.39] },
+  { code: '36', name: 'Indre', ll: [1.69, 46.81] },
+  { code: '18', name: 'Cher', ll: [2.40, 47.08] },
+  { code: '41', name: 'Loir-et-Cher', ll: [1.33, 47.59] },
+  { code: '45', name: 'Loiret', ll: [1.91, 47.90] },
+  { code: '28', name: 'Eure-et-Loir', ll: [1.49, 48.45] },
+  { code: '974', name: 'La Réunion', ll: [55.52, -21.13], pins: 3, key: true },
+];
+// Timeline (secondes)
+const T_INTRO = 0, T_TEXT = 3.6, T_MAP = 9.6;
+const STEP_DUR = 0.62, KEY_DUR = 1.25;
+let t0 = T_MAP + 0.9;
+STEPS.forEach(s => { s.start = t0; s.dur = s.key ? KEY_DUR : STEP_DUR; t0 += s.dur; });
+const T_MAP_END = t0 + 1.2;
+const T_OUTRO = T_MAP_END;
+const DURATION = T_OUTRO + 6.5;
+window.DURATION = DURATION;
+
+/* ===================== PROJECTION ===================== */
+const LON0 = -5.3, LAT1 = 51.15, LAT0 = 41.3, KX = Math.cos(46.5 * Math.PI / 180);
+const MAP_TOP = 175, MAP_H = 830;
+const SC = MAP_H / (LAT1 - LAT0);
+const MAP_W = (9.65 - LON0) * KX * SC;
+const MAP_X = (W - MAP_W) / 2 + 40;
+const proj = ([lon, lat]) => [MAP_X + (lon - LON0) * KX * SC, MAP_TOP + (LAT1 - lat) * SC];
+// Encart La Réunion
+const RE = { x: 60, y: 845, w: 230, h: 175, lon0: 55.2, lon1: 55.85, lat0: -21.42, lat1: -20.85 };
+RE.sc = Math.min(RE.w / ((RE.lon1 - RE.lon0) * Math.cos(21 * Math.PI / 180)), (RE.h - 30) / (RE.lat1 - RE.lat0)) * 0.95;
+const projRE = ([lon, lat]) => [RE.x + 18 + (lon - RE.lon0) * Math.cos(21 * Math.PI / 180) * RE.sc, RE.y + 30 + (RE.lat1 - lat) * RE.sc];
+const P = (code, ll) => code === '974' ? projRE(ll) : proj(ll);
+
+const PATHS = {};
+for (const code in GEO) {
+  const p = new Path2D(), pr = code === '974' ? projRE : proj;
+  for (const poly of GEO[code]) for (const ring of poly) {
+    ring.forEach((pt, i) => { const [x, y] = pr(pt); i ? p.lineTo(x, y) : p.moveTo(x, y); });
+    p.closePath();
+  }
+  PATHS[code] = p;
+}
+STEPS.forEach(s => s.xy = P(s.code, s.ll));
+
+/* ===================== OUTILS ===================== */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, a, d) => clamp((t - a) / d);
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const mix = (a, b, k) => a + (b - a) * k;
+function hexMix(h1, h2, k) {
+  const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+  const r = mix(a >> 16, b >> 16, k), g = mix(a >> 8 & 255, b >> 8 & 255, k), bl = mix(a & 255, b & 255, k);
+  return `rgb(${r|0},${g|0},${bl|0})`;
+}
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const logo = new Image(); logo.src = 'assets/logo.png';
+
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function textCenter(str, x, y, font, color, alpha = 1) {
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.font = font; ctx.fillStyle = color;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, x, y); ctx.restore();
+}
+function drawPin(x, y, k, color = C.navy, scale = 1) {
+  if (k <= 0) return;
+  const drop = (1 - eOut(clamp(k * 1.4))) * -60;
+  const s = scale * (0.6 + 0.4 * eBack(clamp(k * 1.4)));
+  ctx.save(); ctx.translate(x, y + drop); ctx.scale(s, s);
+  ctx.globalAlpha *= clamp(k * 3);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -20); ctx.stroke();
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -24, 8.5, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(-2.6, -26.6, 2.6, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+  ctx.restore();
+}
+function ripple(x, y, k) {
+  if (k <= 0 || k >= 1) return;
+  ctx.save(); ctx.globalAlpha = (1 - k) * .7; ctx.strokeStyle = C.orange; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, 6 + k * 38, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+// Courbe entre deux étapes (arc léger)
+function ctrl(a, b) {
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
+  const bend = Math.min(0.25, 60 / (Math.hypot(dx, dy) + 1)) ;
+  return [mx - dy * bend, my + dx * bend];
+}
+const bez = (a, c, b, k) => [ (1-k)*(1-k)*a[0] + 2*(1-k)*k*c[0] + k*k*b[0], (1-k)*(1-k)*a[1] + 2*(1-k)*k*c[1] + k*k*b[1] ];
+
+/* ===================== SCÈNES ===================== */
+function sceneIntro(t) {
+  const k = prog(t, 0.1, 1.1), out = prog(t, T_TEXT - 0.6, 0.6);
+  if (out >= 1) return;
+  ctx.save(); ctx.globalAlpha = 1 - out;
+  const s = 0.55 + 0.45 * eBack(k) + 0.04 * prog(t, 1, 3);
+  const size = 820 * s;
+  ctx.globalAlpha *= clamp(k * 2) * (1 - out);
+  if (logo.complete) ctx.drawImage(logo, W / 2 - size / 2, H / 2 - size / 2 - 20, size, size);
+  ctx.restore();
+  // sous-titre
+  const k2 = prog(t, 1.4, 0.6);
+  ctx.save(); ctx.globalAlpha = eOut(k2) * (1 - out);
+  textCenter('Entrepreneurs de la Cité  ·  2026', W / 2, 1010 - 12 * (1 - eOut(k2)), '700 34px Montserrat', C.navy);
+  ctx.restore();
+}
+
+const TEXT_LINES = [
+  { str: 'En 2026, Entrepreneurs de la Cité', font: '800 44px Montserrat', color: C.navy },
+  { str: "s'est lancé un défi :", font: '800 44px Montserrat', color: C.navy },
+  { str: 'ALLER À LA RENCONTRE', font: '76px Anton', color: C.red },
+  { str: 'DES RÉSEAUX', font: '76px Anton', color: C.red },
+  { str: "d'accompagnement à la création", font: '700 38px Montserrat', color: C.navy },
+  { str: "d'entreprise dans toute la France", font: '700 38px Montserrat', color: C.navy },
+];
+function sceneText(t) {
+  const a = prog(t, T_TEXT, 0.01), out = prog(t, T_MAP - 0.7, 0.7);
+  if (a <= 0 || out >= 1) return;
+  ctx.save(); ctx.globalAlpha = 1 - eInOut(out);
+  const ys = [330, 390, 500, 585, 690, 740];
+  TEXT_LINES.forEach((l, i) => {
+    const k = eOut(prog(t, T_TEXT + 0.15 + i * 0.28, 0.6));
+    ctx.save(); ctx.globalAlpha *= k;
+    textCenter(l.str, W / 2 + (1 - k) * (i % 2 ? 40 : -40), ys[i], l.font, l.color);
+    ctx.restore();
+  });
+  // petite route pointillée décorative
+  const k = prog(t, T_TEXT + 1.6, 2.2);
+  ctx.setLineDash([2, 18]); ctx.lineCap = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = C.orange;
+  ctx.beginPath(); ctx.moveTo(180, 860); ctx.lineTo(180 + 720 * eInOut(k), 860); ctx.stroke(); ctx.setLineDash([]);
+  if (k > 0) drawPin(180 + 720 * eInOut(k), 862, 1, C.red, 1.3);
+  ctx.restore();
+}
+
+function sceneMap(t) {
+  const a = prog(t, T_MAP - 0.5, 0.9), out = prog(t, T_OUTRO, 0.8);
+  if (a <= 0 || out >= 1) return;
+  ctx.save(); ctx.globalAlpha = eOut(a) * (1 - 0.82 * eInOut(out));
+  // léger zoom d'entrée
+  const z = 0.94 + 0.06 * eOut(a);
+  ctx.translate(W / 2, H / 2 + 40); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2 - 40);
+
+  // fond des départements
+  ctx.lineJoin = 'round';
+  for (const code in PATHS) {
+    if (code === '974') continue;
+    ctx.fillStyle = C.land; ctx.fill(PATHS[code]);
+  }
+  // encart Réunion
+  const reK = eOut(prog(t, T_MAP, 0.8));
+  ctx.save(); ctx.globalAlpha *= reK;
+  roundRect(RE.x, RE.y, RE.w, RE.h, 14); ctx.fillStyle = '#f6f7fb'; ctx.fill();
+  ctx.strokeStyle = C.stroke; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.font = '700 18px Montserrat'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top';
+  ctx.fillText('Île de La Réunion', RE.x + 14, RE.y + 10);
+  ctx.fillStyle = C.land; ctx.fill(PATHS['974']);
+  ctx.restore();
+
+  // départements visités (remplissage)
+  STEPS.forEach(s => {
+    const k = prog(t, s.start + s.dur * 0.45, 0.35);
+    if (k <= 0) return;
+    ctx.fillStyle = hexMix(C.land, C.red, eOut(k)); ctx.fill(PATHS[s.code]);
+  });
+  // contours
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+  for (const code in PATHS) { if (code !== '974' || reK > 0) ctx.stroke(PATHS[code]); }
+  ctx.strokeStyle = 'rgba(18,25,82,.18)'; ctx.lineWidth = 0.7;
+  for (const code in PATHS) { if (code !== '974') ctx.stroke(PATHS[code]); }
+
+  // tracé de la route
+  ctx.setLineDash([1, 11]); ctx.lineCap = 'round'; ctx.lineWidth = 4.5; ctx.strokeStyle = C.navy;
+  let marker = null, prev = null;
+  STEPS.forEach((s, i) => {
+    if (i === 0) { prev = s; return; }
+    const k = eInOut(prog(t, s.start, s.dur * 0.5));
+    if (k <= 0) return;
+    const A = prev.xy, B = s.xy;
+    if (s.code === '974') { prev = s; return; } // saut en avion, dessiné à part
+    const c = ctrl(A, B);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]);
+    const n = 24; for (let j = 1; j <= n; j++) { const p = bez(A, c, B, k * j / n); ctx.lineTo(p[0], p[1]); }
+    ctx.stroke();
+    if (k < 1) marker = bez(A, c, B, k);
+    prev = s;
+  });
+  ctx.setLineDash([]);
+
+  // vol vers La Réunion
+  const re = STEPS[STEPS.length - 1], before = STEPS[STEPS.length - 2];
+  const fk = prog(t, re.start, re.dur * 0.5);
+  if (fk > 0 && fk < 1) {
+    const A = before.xy, B = re.xy, c = [A[0] - 260, A[1] + 120];
+    const p = bez(A, c, B, eInOut(fk)), p2 = bez(A, c, B, eInOut(clamp(fk + 0.02)));
+    const ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]);
+    ctx.save(); ctx.setLineDash([6, 10]); ctx.strokeStyle = 'rgba(18,25,82,.45)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]);
+    for (let j = 1; j <= 30; j++) { const q = bez(A, c, B, eInOut(fk) * j / 30); ctx.lineTo(q[0], q[1]); }
+    ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang + Math.PI / 2);
+    ctx.font = '38px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.navy; drawPlane(); ctx.restore();
+  }
+
+  // épingles
+  const DOT = [C.red, C.green, C.orange, C.yellow];
+  STEPS.forEach(s => {
+    const base = s.start + s.dur * 0.45;
+    const n = s.pins || 1;
+    for (let j = 0; j < n; j++) {
+      const k = prog(t, base + j * 0.12, 0.45);
+      const off = n === 1 ? [0, 0] : [Math.cos(j / n * 6.28 - 1.2) * 13, Math.sin(j / n * 6.28 - 1.2) * 9];
+      ripple(s.xy[0] + off[0], s.xy[1] + off[1], prog(t, base + j * 0.12 + 0.2, 0.7));
+      drawPin(s.xy[0] + off[0], s.xy[1] + off[1], k, (s.code === '69' && j > 0) ? DOT[j] : C.navy);
+    }
+  });
+
+  // marqueur "voyageur"
+  if (marker) {
+    ctx.save(); ctx.beginPath(); ctx.arc(marker[0], marker[1], 11, 0, Math.PI * 2);
+    ctx.fillStyle = C.orange; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
+  }
+
+  // étiquettes des étapes
+  STEPS.forEach((s, i) => {
+    const kin = prog(t, s.start + s.dur * 0.45, 0.3);
+    const kout = s.key ? prog(t, s.start + s.dur + 0.5, 0.4) : prog(t, s.start + s.dur + 0.05, 0.25);
+    if (kin <= 0 || kout >= 1) return;
+    const al = eOut(kin) * (1 - kout);
+    const fs = s.key ? 30 : 19;
+    ctx.save(); ctx.globalAlpha *= al;
+    ctx.font = (s.key ? '34px Anton' : `700 ${fs}px Montserrat`);
+    const label = s.key ? s.name.toUpperCase() : s.name;
+    const tw = ctx.measureText(label).width, ph = s.key ? 50 : 32, pw = tw + (s.key ? 34 : 22);
+    let x = s.xy[0] - pw / 2, y = (s.code === '974' ? RE.y - 12 : s.xy[1] - 42) - ph - (1 - eOut(kin)) * 10;
+    x = clamp(x, 14, W - pw - 14);
+    ctx.shadowColor = 'rgba(18,25,82,.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    roundRect(x, y, pw, ph, ph / 2); ctx.fillStyle = s.key ? C.navy : '#ffffff'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = s.key ? '#fff' : C.navy; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + pw / 2, y + ph / 2 + (s.key ? 1 : 1));
+    ctx.restore();
+  });
+  ctx.restore();
+
+  // bandeau haut : titre + compteur (hors zoom)
+  ctx.save(); ctx.globalAlpha = eOut(a) * (1 - eInOut(out));
+  const hy = 30 - (1 - eOut(a)) * 30;
+  if (logo.complete) ctx.drawImage(logo, 26, hy - 6, 150, 150);
+  ctx.font = '52px Anton'; ctx.fillStyle = C.navy; ctx.textBaseline = 'top';
+  ctx.fillText('SUR LA ROUTE DES TERRITOIRES', 190, hy + 14);
+  ctx.font = '600 22px Montserrat'; ctx.fillStyle = '#4a5078';
+  ctx.fillText('Prévenir les risques, au plus près des entrepreneurs', 192, hy + 84);
+  // compteur
+  const done = STEPS.filter(s => t >= s.start + s.dur * 0.45).length;
+  const last = STEPS.filter(s => t >= s.start + s.dur * 0.45).pop();
+  const bump = last ? 1 + 0.18 * (1 - eOut(prog(t, last.start + last.dur * 0.45, 0.35))) : 1;
+  const cx = 140, cy = 262;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(bump, bump);
+  ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); ctx.fillStyle = C.red; ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.stroke();
+  textCenter(String(done), 0, -9, '58px Anton', '#fff');
+  textCenter('TERRITOIRES', 0, 33, '800 13px Montserrat', '#fff');
+  ctx.restore();
+  ctx.restore();
+}
+function drawPlane() {
+  ctx.beginPath();
+  ctx.moveTo(0, -18); ctx.quadraticCurveTo(4, -14, 4, -6); ctx.lineTo(18, 4); ctx.lineTo(18, 8); ctx.lineTo(4, 3);
+  ctx.lineTo(3, 13); ctx.lineTo(8, 17); ctx.lineTo(8, 20); ctx.lineTo(0, 17); ctx.lineTo(-8, 20); ctx.lineTo(-8, 17);
+  ctx.lineTo(-3, 13); ctx.lineTo(-4, 3); ctx.lineTo(-18, 8); ctx.lineTo(-18, 4); ctx.lineTo(-4, -6); ctx.quadraticCurveTo(-4, -14, 0, -18);
+  ctx.fillStyle = C.navy; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+function sceneOutro(t) {
+  const a = prog(t, T_OUTRO + 0.3, 0.6);
+  if (a <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = eOut(a) * 0.9; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 1;
+  const stat = (x, y, big, small, d, col) => {
+    const k = eOut(prog(t, T_OUTRO + d, 0.7));
+    ctx.save(); ctx.globalAlpha = k; ctx.translate(x, y + (1 - k) * 30);
+    ctx.beginPath(); ctx.arc(0, 0, 128, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    textCenter(big, 0, -18, '92px Anton', '#fff');
+    textCenter(small[0], 0, 52, '800 20px Montserrat', '#fff');
+    textCenter(small[1], 0, 78, '800 20px Montserrat', '#fff');
+    ctx.restore();
+  };
+  textCenter('DEPUIS JANVIER 2026', W / 2, 150, '54px Anton', C.navy, eOut(prog(t, T_OUTRO + 0.4, 0.6)));
+  stat(W / 2 - 160, 370, '20+', ['ÉVÉNEMENTS', ''], 0.7, C.navy);
+  stat(W / 2 + 160, 370, '~30', ['TERRITOIRES', 'PARCOURUS'], 0.95, C.red);
+  const k3 = eOut(prog(t, T_OUTRO + 1.6, 0.8));
+  textCenter('La prévention des risques,', W / 2, 590, '700 36px Montserrat', C.navy, k3);
+  textCenter('avant tout un sujet de terrain.', W / 2, 638, '700 36px Montserrat', C.navy, k3);
+  const k4 = eOut(prog(t, T_OUTRO + 2.4, 0.9));
+  if (logo.complete) {
+    ctx.save(); ctx.globalAlpha = k4; const s = 300 * (0.85 + 0.15 * k4);
+    ctx.drawImage(logo, W / 2 - s / 2, 860 - s / 2, s, s); ctx.restore();
+  }
+  ctx.restore();
+}
+
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  sceneMap(t); sceneIntro(t); sceneText(t); sceneOutro(t);
+  // fondu final
+  const f = prog(t, DURATION - 0.5, 0.5);
+  if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+}
+window.render = render;
+window.ready = Promise.all([
+  document.fonts.load('40px Anton'), document.fonts.load('500 20px Montserrat'),
+  document.fonts.load('700 20px Montserrat'), document.fonts.load('800 20px Montserrat'),
+  new Promise(r => logo.complete ? r() : (logo.onload = r)),
+]);
+
+// Lecture dans le navigateur
+let startAt = null;
+function loop(now) {
+  if (window.__export) return;
+  if (startAt === null) startAt = now;
+  const t = (now - startAt) / 1000;
+  render(Math.min(t, DURATION));
+  requestAnimationFrame(loop);
+}
+window.ready.then(() => requestAnimationFrame(loop));
+document.getElementById('replay').onclick = () => { startAt = null; };
+</script>
+</body>
+</html>
