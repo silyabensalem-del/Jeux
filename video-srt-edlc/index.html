@@ -247,76 +247,29 @@ function sceneIntro(t) {
 const F_TITRE = '700 52px Poppins', F_TEXTE = "600 40px 'Open Sans'";
 const TITRE = ['En 2026, Entrepreneurs de la Cité', 's\u2019est lancé un défi\u00a0:'];
 const TEXTE = ['aller à la rencontre des réseaux', 'd\u2019accompagnement à la création', 'd\u2019entreprise dans toute la France.'];
-function blob(x, y, r, col, k, alpha = 1) {
-  if (k <= 0) return;
-  ctx.save(); ctx.globalAlpha *= alpha; ctx.beginPath(); ctx.arc(x, y, r * eBack(k), 0, Math.PI * 2);
-  ctx.fillStyle = col; ctx.fill(); ctx.restore();
-}
 function sceneText(t) {
   const out = prog(t, T_MAP - 0.7, 0.7);
   if (t < T_TEXT || out >= 1) return;
   const lt = t - T_TEXT;
   ctx.save(); ctx.globalAlpha = 1 - eInOut(out);
 
-  // fond : silhouette de la France en filigrane, aux couleurs du logo
-  const ks = eOut(prog(lt, 0, 1.2));
-  ctx.save(); ctx.globalAlpha *= 0.11 * ks;
-  ctx.translate(W / 2, 610 + (1 - ks) * 30); ctx.scale(0.8, 0.8); ctx.translate(-(MAP_X + MAP_W / 2), -(MAP_TOP + MAP_H / 2));
-  for (const code in PATHS) if (code !== '974') {
-    const bb = GEO[code][0][0][0];
-    const lon = bb[0], lat = bb[1];
-    ctx.fillStyle = lon < 0.2 ? C.navy : lat > 47.6 ? (lon > 4.6 ? C.orange : C.green) : lon > 3.5 ? (lat > 45.3 ? C.yellow : C.orange) : C.green;
-    ctx.fill(PATHS[code]);
-  }
-  ctx.restore();
-
-  // formes décoratives
-  blob(-30, -30, 190, C.navy, prog(lt, 0.0, 0.7));
-  blob(1120, 560, 110, C.yellow, prog(lt, 0.15, 0.7), 0.9);
-  blob(1040, 1060, 170, C.orange, prog(lt, 0.25, 0.7));
-  blob(40, 760, 46, C.green, prog(lt, 0.35, 0.6));
-  blob(905, 120, 14, C.red, prog(lt, 0.5, 0.5));
-  blob(95, 470, 12, C.orange, prog(lt, 0.6, 0.5));
-
-  // badge
-  const kb = eOut(prog(lt, 0.3, 0.5));
-  ctx.save(); ctx.globalAlpha *= kb; ctx.font = '700 22px Poppins';
-  const bt = 'LE DÉFI 2026', bw = ctx.measureText(bt).width + 48, bx = (W - bw) / 2, by = 168 - (1 - kb) * 14;
-  roundRect(bx, by, bw, 46, 23); ctx.fillStyle = C.red; ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(bt, W / 2, by + 24);
-  ctx.restore();
-
   // titre
   TITRE.forEach((str, i) => {
-    const k = eOut(prog(lt, 0.5 + i * 0.3, 0.6));
-    textCenter(str, W / 2, 290 + i * 72 + (1 - k) * 18, F_TITRE, C.navy, k);
+    const k = eOut(prog(lt, 0.2 + i * 0.3, 0.7));
+    textCenter(str, W / 2, 330 + i * 72 + (1 - k) * 16, F_TITRE, C.navy, k);
   });
-  // soulignement du titre
-  const ku = eInOut(prog(lt, 1.2, 0.6));
-  if (ku > 0) { ctx.save(); ctx.fillStyle = C.yellow; roundRect(W / 2 - 70 * ku, 410, 140 * ku, 8, 4); ctx.fill(); ctx.restore(); }
-
-  // carte contenant le texte rouge
-  const kc = eOut(prog(lt, 1.5, 0.7));
-  if (kc > 0) {
-    const cw = 840, ch = 230, cx = (W - cw) / 2, cy = 465 + (1 - kc) * 30;
-    ctx.save(); ctx.globalAlpha *= kc;
-    ctx.shadowColor = 'rgba(18,25,82,.16)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
-    roundRect(cx, cy, cw, ch, 26); ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.save(); ctx.clip(); ctx.fillStyle = C.red; ctx.fillRect(cx, cy, 12, ch); ctx.restore();
-    // guillemets
-    ctx.font = '800 120px Poppins'; ctx.fillStyle = 'rgba(214,47,53,.14)'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('\u201C', cx + 30, cy - 10);
-    ctx.restore();
-    TEXTE.forEach((str, i) => {
-      const k = eOut(prog(lt, 1.8 + i * 0.25, 0.6));
-      textCenter(str, W / 2 + 6, cy + 62 + i * 54 + (1 - k) * 12, F_TEXTE, C.red, k * kc);
-    });
-  }
+  // fin trait rouge
+  const ku = eInOut(prog(lt, 1.0, 0.6));
+  if (ku > 0) { ctx.save(); ctx.fillStyle = C.red; roundRect(W / 2 - 40 * ku, 465, 80 * ku, 5, 2.5); ctx.fill(); ctx.restore(); }
+  // texte rouge
+  TEXTE.forEach((str, i) => {
+    const k = eOut(prog(lt, 1.4 + i * 0.25, 0.7));
+    textCenter(str, W / 2, 545 + i * 56 + (1 - k) * 12, F_TEXTE, C.red, k);
+  });
   // le personnage traverse l'écran sur une route pointillée
   const k = prog(t, T_TEXT + 0.6, T_MAP - T_TEXT - 0.6);
   const x = mix(-120, W + 120, k), yRoad = 935;
-  ctx.setLineDash([2, 18]); ctx.lineCap = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = C.orange;
+  ctx.setLineDash([2, 18]); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(18,25,82,.25)';
   ctx.beginPath(); ctx.moveTo(0, yRoad + 6); ctx.lineTo(Math.max(0, x), yRoad + 6); ctx.stroke(); ctx.setLineDash([]);
   drawPerso(x, yRoad, 190, t * 9.5, 1, 1);
   ctx.restore();
