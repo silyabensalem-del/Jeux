@@ -57,7 +57,7 @@ const STEPS = [
   { lieu: 'Troyes', sub: 'Aube', deps: ['10'], pins: [[4.07, 48.30]] },
   { lieu: 'Reims', sub: 'Marne', deps: ['51'], pins: [[4.03, 49.26]] },
   { lieu: 'Marseille', sub: 'Bouches-du-Rhône', deps: ['13'], pins: [R.marseille] },
-  { lieu: 'Étang-Salé', sub: 'Île de La Réunion', visite: 'Île de La Réunion', deps: ['974'], pins: [R.etangSale] },
+  { lieu: 'Étang-Salé', sub: 'Île de La Réunion', deps: ['974'], pins: [R.etangSale] },
   { lieu: 'Bordeaux', sub: 'Gironde', deps: ['33'], pins: [R.bordeaux] },
   { lieu: 'Centre-Val de Loire', sub: 'Région', deps: ['37', '41', '28', '36', '18'], pins: [[1.33, 47.59], [0.69, 47.39], [1.49, 48.45], [1.69, 46.81], [2.40, 47.08]] },
   { lieu: 'Dunkerque', sub: 'Nord · Hauts-de-France', deps: ['59'], pins: [[2.38, 51.03]] },
@@ -109,7 +109,7 @@ let tc = T_MAP + 1.0, prevXY = START_POS, prevRE = false;
 const seenDeps = new Set(), pinCount = {}, visitCount = {};
 STEPS.forEach((s, i) => {
   s.n = i + 1;
-  const vk = s.visite || s.lieu; // « visite » : regroupe plusieurs lieux d'un même territoire
+  const vk = s.deps.length === 1 ? s.deps[0] : s.lieu; // on compte les passages par territoire (ex. toutes les villes du Rhône)
   visitCount[vk] = (visitCount[vk] || 0) + 1;
   if (visitCount[vk] > 1) s.sub += ` · ${visitCount[vk]}e fois`;
   s.pinXY = s.pins.map(ll => {
@@ -274,40 +274,44 @@ function sceneText(t) {
 }
 
 /* Le personnage sort du logo, descend sous le texte et marche sur la route */
-const LAND_X = 560, ROAD_Y = 935, ROAD_H = 190;
-const T_HOP = T_POP + 0.75, T_LAND = T_POP + 1.75;
+const LAND_X = 70, ROAD_Y = 935, ROAD_H = 190;
+const T_HOP = T_POP + 0.75, T_LAND = T_POP + 1.75, TURN = 0.18;
 function sceneHero(t) {
   if (t < T_POP) return;
   const fade = 1 - eInOut(prog(t, T_MAP - 0.7, 0.7));
   if (fade <= 0) return;
   const L = logoRect(t), sc = L.size / 1200;
   const h0 = 636 * sc, fx0 = L.x + 367 * sc + (481 / 2 + 15) * sc, fy0 = L.y + 278 * sc + h0;
-  let fx, fy, h, walk, staticA;
-  if (t < T_HOP) {                          // petit « pop » : il se détache du logo
+  let fx, fy, h, walk, staticA, dir = 1, phase;
+  if (t < T_HOP) {                          // il se détache du logo (petit « pop »)
     const k = prog(t, T_POP + 0.45, T_HOP - T_POP - 0.45);
-    h = h0 * (1 + 0.06 * Math.sin(Math.PI * k)); fx = fx0; fy = fy0; walk = 0; staticA = 1;
-  } else if (t < T_LAND) {                  // il saute / descend vers la route
+    h = h0 * (1 + 0.06 * Math.sin(Math.PI * k)); fx = fx0; fy = fy0; walk = 0; staticA = 1; phase = 0;
+  } else if (t < T_LAND) {                  // il se retourne et saute vers le bas à gauche
     const k = prog(t, T_HOP, T_LAND - T_HOP), e = eInOut(k);
-    fx = mix(fx0, LAND_X, e); fy = mix(fy0, ROAD_Y, e) - 90 * Math.sin(Math.PI * k); h = mix(h0, ROAD_H, e);
-    walk = clamp(k * 4); staticA = 1 - clamp(k * 4);
-  } else {                                  // il marche
-    const k = prog(t, T_LAND, T_MAP - 0.2 - T_LAND);
-    fx = mix(LAND_X, W + 140, k); fy = ROAD_Y; h = ROAD_H; walk = 1; staticA = 0;
+    fx = mix(fx0, LAND_X, e); fy = mix(fy0, ROAD_Y, e) - 110 * Math.sin(Math.PI * k); h = mix(h0, ROAD_H, e);
+    dir = Math.cos(Math.PI * clamp((t - T_HOP) / TURN));                    // demi-tour
+    if (t > T_LAND - TURN) dir = -Math.cos(Math.PI * clamp((t - (T_LAND - TURN)) / TURN)); // re-demi-tour
+    walk = clamp(k * 8); staticA = 1 - clamp(k * 8); phase = (t - T_HOP) * 9;
+  } else {                                  // il marche de gauche à droite
+    const k = (t - T_LAND) / (T_MAP - 0.2 - T_LAND);
+    fx = mix(LAND_X, W + 140, k); fy = ROAD_Y; h = ROAD_H; walk = 1; staticA = 0; phase = (t - T_HOP) * 9;
   }
   ctx.save(); ctx.globalAlpha = fade;
-  // route pointillée derrière lui
-  const kr = prog(t, T_LAND - 0.15, 0.4);
+  const kr = prog(t, T_LAND - 0.2, 0.4);
   if (kr > 0) {
     ctx.save(); ctx.globalAlpha *= kr;
     ctx.setLineDash([2, 18]); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(18,25,82,.25)';
-    ctx.beginPath(); ctx.moveTo(LAND_X - 60, ROAD_Y + 6); ctx.lineTo(Math.min(W, fx), ROAD_Y + 6); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.moveTo(0, ROAD_Y + 6); ctx.lineTo(Math.min(W, fx), ROAD_Y + 6); ctx.stroke(); ctx.restore();
   }
   if (staticA > 0) {
     const s2 = h / 636;
-    ctx.save(); ctx.globalAlpha *= staticA;
+    ctx.save(); ctx.globalAlpha *= staticA; ctx.translate(fx, 0); ctx.scale(dir, 1); ctx.translate(-fx, 0);
     ctx.drawImage(persoFull, fx - (481 / 2 + 15) * s2, fy - h, 481 * s2, 636 * s2); ctx.restore();
   }
-  if (staticA < 1) drawPerso(fx, fy, h, (t - T_HOP) * 6, walk, 1, 1 - staticA);
+  if (staticA < 1) {
+    ctx.save(); ctx.translate(fx, 0); ctx.scale(Math.abs(dir) < 0.05 ? 0.05 * Math.sign(dir || 1) : dir, 1); ctx.translate(-fx, 0);
+    drawPerso(fx, fy, h, phase, walk, 1, 1 - staticA); ctx.restore();
+  }
   ctx.restore();
 }
 
