@@ -1,59 +1,78 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 820" width="800" height="820">
-  <!-- Palette officielle charte EDLC (Entrepreneurs de la Cité) -->
+  <!-- Charte EDLC : #26408F #36B995 #FFCB1F #EF3F34 #F89410 #F597B8 · titres Poppins, textes Open Sans -->
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;800&amp;display=swap');
-    .c1{fill:#26408F} .c2{fill:#36B995} .c3{fill:#FFCB1F} .c4{fill:#EF3F34} .c5{fill:#F89410} .c6{fill:#F597B8} .bg{fill:#FFFFFF}
-    .t{font-family:'Open Sans',Arial,sans-serif}
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&amp;display=swap');
+    .t{font-family:Poppins,'Open Sans',Arial,sans-serif}
   </style>
-  <defs>
-    <path id="fr" d="M207.4 17.5 L221.3 30.8 L239.6 38.4 L255.3 57.4 L271.0 51.7 L276.2 65.0 L297.1 74.5 L312.8 78.3 L328.5 89.7 L359.9 96.5 L349.4 114.4 L342.9 148.6 L325.9 158.1 L305.0 186.6 L305.0 203.7 L323.3 194.2 L328.5 213.2 L323.3 220.8 L331.1 239.8 L318.0 251.2 L328.5 277.8 L341.6 293.0 L328.5 302.5 L312.8 317.7 L299.7 319.6 L284.0 312.0 L271.0 308.2 L255.3 304.4 L237.0 312.0 L225.2 327.2 L227.8 344.3 L210.8 346.2 L189.9 342.4 L163.7 331.0 L137.6 331.0 L119.2 323.4 L99.6 310.1 L107.5 300.6 L112.7 270.2 L115.3 232.2 L116.6 217.0 L114.0 201.8 L93.1 179.0 L80.0 161.9 L66.9 152.4 L35.5 141.0 L22.5 133.4 L21.2 118.2 L32.9 108.7 L53.9 103.0 L77.4 112.5 L95.7 106.8 L108.8 108.7 L103.6 87.8 L95.7 68.8 L112.7 68.8 L116.6 82.1 L140.2 84.0 L150.6 78.3 L148.0 68.8 L174.2 59.3 L187.3 49.8 L187.3 23.2 Z"/>
-    <clipPath id="clipFr"><use href="#fr"/></clipPath>
-  </defs>
-  <rect class="bg" width="800" height="820"/>
-
-  <g transform="translate(175,48) scale(1.38)">
-    <!-- ombre douce -->
-    <use href="#fr" transform="translate(6,8)" fill="#26408F" opacity=".08"/>
-    <!-- 4 grandes zones -->
+  <rect width="800" height="820" fill="#fff"/>
+  
+  <g transform="translate(212,52) scale(1.3)">
+    <defs><path id="fr" d="M207.4 17.5 L221.3 30.8 L239.6 38.4 L255.3 57.4 L271.0 51.7 L276.2 65.0 L297.1 74.5 L312.8 78.3 L328.5 89.7 L359.9 96.5 L349.4 114.4 L342.9 148.6 L325.9 158.1 L305.0 186.6 L305.0 203.7 L323.3 194.2 L328.5 213.2 L323.3 220.8 L331.1 239.8 L318.0 251.2 L328.5 277.8 L341.6 293.0 L328.5 302.5 L312.8 317.7 L299.7 319.6 L284.0 312.0 L271.0 308.2 L255.3 304.4 L237.0 312.0 L225.2 327.2 L227.8 344.3 L210.8 346.2 L189.9 342.4 L163.7 331.0 L137.6 331.0 L119.2 323.4 L99.6 310.1 L107.5 300.6 L112.7 270.2 L115.3 232.2 L116.6 217.0 L114.0 201.8 L93.1 179.0 L80.0 161.9 L66.9 152.4 L35.5 141.0 L22.5 133.4 L21.2 118.2 L32.9 108.7 L53.9 103.0 L77.4 112.5 L95.7 106.8 L108.8 108.7 L103.6 87.8 L95.7 68.8 L112.7 68.8 L116.6 82.1 L140.2 84.0 L150.6 78.3 L148.0 68.8 L174.2 59.3 L187.3 49.8 L187.3 23.2 Z"/><clipPath id="clipFr"><use href="#fr"/></clipPath></defs>
+    <use href="#fr" transform="translate(5,7)" fill="#26408F" opacity=".07"/>
     <g clip-path="url(#clipFr)">
-      <polygon class="c1" points="-11.5,-18.6 182.0,-18.6 182.0,95.4 221.3,148.6 168.9,194.2 -11.5,194.2"/>
-      <polygon class="c2" points="182.0,-18.6 407.0,-18.6 407.0,148.6 276.2,133.4 221.3,148.6 182.0,95.4"/>
-      <polygon class="c3" points="221.3,148.6 276.2,133.4 407.0,148.6 407.0,277.8 260.5,270.2 208.2,213.2"/>
-      <polygon class="c5" points="176.8,262.6 260.5,270.2 407.0,277.8 407.0,437.4 145.4,437.4 137.6,331.0 166.3,308.2"/>
-      <polygon class="c6" points="-11.5,194.2 168.9,194.2 221.3,148.6 208.2,213.2 260.5,270.2 176.8,262.6 166.3,308.2 137.6,331.0 145.4,437.4 -11.5,437.4"/>
-      <g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><polygon points="-11.5,-18.6 182.0,-18.6 182.0,95.4 221.3,148.6 168.9,194.2 -11.5,194.2"/><polygon points="182.0,-18.6 407.0,-18.6 407.0,148.6 276.2,133.4 221.3,148.6 182.0,95.4"/><polygon points="221.3,148.6 276.2,133.4 407.0,148.6 407.0,277.8 260.5,270.2 208.2,213.2"/><polygon points="176.8,262.6 260.5,270.2 407.0,277.8 407.0,437.4 145.4,437.4 137.6,331.0 166.3,308.2"/><polygon points="-11.5,194.2 168.9,194.2 221.3,148.6 208.2,213.2 260.5,270.2 176.8,262.6 166.3,308.2 137.6,331.0 145.4,437.4 -11.5,437.4"/></g>
+      <polygon fill="#26408F" points="-11.5,-18.6 182.0,-18.6 182.0,95.4 221.3,148.6 168.9,194.2 -11.5,194.2"/><polygon fill="#36B995" points="182.0,-18.6 407.0,-18.6 407.0,148.6 276.2,133.4 221.3,148.6 182.0,95.4"/><polygon fill="#FFCB1F" points="221.3,148.6 276.2,133.4 407.0,148.6 407.0,277.8 260.5,270.2 208.2,213.2"/><polygon fill="#F89410" points="176.8,262.6 260.5,270.2 407.0,277.8 407.0,437.4 145.4,437.4 137.6,331.0 166.3,308.2"/><polygon fill="#F597B8" points="-11.5,194.2 168.9,194.2 221.3,148.6 208.2,213.2 260.5,270.2 176.8,262.6 166.3,308.2 137.6,331.0 145.4,437.4 -11.5,437.4"/>
+      <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><polygon points="-11.5,-18.6 182.0,-18.6 182.0,95.4 221.3,148.6 168.9,194.2 -11.5,194.2"/><polygon points="182.0,-18.6 407.0,-18.6 407.0,148.6 276.2,133.4 221.3,148.6 182.0,95.4"/><polygon points="221.3,148.6 276.2,133.4 407.0,148.6 407.0,277.8 260.5,270.2 208.2,213.2"/><polygon points="176.8,262.6 260.5,270.2 407.0,277.8 407.0,437.4 145.4,437.4 137.6,331.0 166.3,308.2"/><polygon points="-11.5,194.2 168.9,194.2 221.3,148.6 208.2,213.2 260.5,270.2 176.8,262.6 166.3,308.2 137.6,331.0 145.4,437.4 -11.5,437.4"/></g>
     </g>
-    <!-- Corse -->
-    <path class="c5" d="M354.7 300.6 L358.6 315.8 L354.7 361.4 L346.8 361.4 L333.7 342.4 L333.7 323.4 L352.0 312.0 Z"/>
-    <!-- itinéraire -->
-    <path d="M101.5 129.2 C119.0 124.5 178.5 86.2 206.9 101.1 C235.3 116.0 258.6 183.4 271.7 218.5 C284.9 253.7 300.6 298.3 285.9 312.0 C271.1 325.7 209.0 310.4 183.1 300.6 C157.1 290.8 139.0 261.3 130.2 253.5"
-          fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
-    <g fill="#fff" stroke="#EF3F34" stroke-width="4"><circle cx="101.5" cy="129.2" r="6.5"/><circle cx="206.9" cy="101.1" r="6.5"/><circle cx="271.7" cy="218.5" r="6.5"/><circle cx="285.9" cy="312.0" r="6.5"/><circle cx="183.1" cy="300.6" r="6.5"/><circle cx="130.2" cy="253.5" r="6.5"/></g>
+    <path d="M354.7 300.6 L358.6 315.8 L353.4 350.0 L349.4 363.3 L339.0 353.8 L333.7 342.4 L333.7 323.4 L352.0 312.0 Z" fill="#F89410"/>
+    <path d="M101.5 129.2 C119.0 124.5 165.8 104.1 206.9 101.1 C248.0 98.1 337.3 91.8 348.1 111.4 C358.9 130.9 282.1 185.1 271.7 218.5 C261.4 252.0 300.6 298.3 285.9 312.0 C271.1 325.7 209.0 310.4 183.1 300.6 C157.1 290.8 139.0 261.3 130.2 253.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 8"/>
+    <circle cx="101.5" cy="129.2" r="8.5" fill="#fff"/><circle cx="101.5" cy="129.2" r="5" fill="#EF3F34"/><circle cx="206.9" cy="101.1" r="8.5" fill="#fff"/><circle cx="206.9" cy="101.1" r="5" fill="#26408F"/><circle cx="348.1" cy="111.4" r="8.5" fill="#fff"/><circle cx="348.1" cy="111.4" r="5" fill="#EF3F34"/><circle cx="271.7" cy="218.5" r="8.5" fill="#fff"/><circle cx="271.7" cy="218.5" r="5" fill="#26408F"/><circle cx="285.9" cy="312.0" r="8.5" fill="#fff"/><circle cx="285.9" cy="312.0" r="5" fill="#EF3F34"/><circle cx="183.1" cy="300.6" r="8.5" fill="#fff"/><circle cx="183.1" cy="300.6" r="5" fill="#26408F"/><circle cx="130.2" cy="253.5" r="8.5" fill="#fff"/><circle cx="130.2" cy="253.5" r="5" fill="#EF3F34"/>
   </g>
-
-  <!-- marcheur (pictogramme géométrique) -->
-  <g transform="translate(205,470) scale(1.55)" stroke-linecap="round" stroke-linejoin="round">
-    <g stroke="#fff" stroke-width="10" fill="#fff"><!-- liseré blanc -->
-      <circle cx="2" cy="-84" r="12"/><rect x="-34" y="-70" width="26" height="42" rx="9"/>
-      <path d="M0 -64 L-4 -22 M-4 -22 L-22 20 M-4 -22 L16 16 M0 -58 L20 -36" stroke-width="28" fill="none"/>
-    </g>
-    <rect class="c3" x="-34" y="-82" width="28" height="14" rx="7"/>
-    <rect class="c4" x="-36" y="-70" width="28" height="44" rx="9"/>
-    <g stroke="#26408F" fill="none">
-      <path d="M0 -64 L-4 -22" stroke-width="18"/>
-      <path d="M-4 -22 L-22 20 M-4 -22 L16 16" stroke-width="13"/>
-      <path d="M0 -58 L20 -36" stroke-width="9"/>
-    </g>
-    <circle class="c1" cx="2" cy="-84" r="12"/>
-    <g transform="translate(-1,-50) scale(.42)" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="butt">
-      <circle cx="0" cy="-8" r="4.5" fill="#fff" stroke="none"/>
-      <path d="M-10 -10 A10 10 0 0 0 10 -10"/><path d="M-9 12 A9 9 0 0 1 9 12"/>
-    </g>
+  
+  <g transform="translate(540,512) scale(.8)">
+    <rect width="118" height="96" rx="14" fill="#F3F5FA" stroke="#D9DEEC" stroke-width="2"/>
+    <text x="12" y="22" class="t" font-size="12.5" font-weight="700" fill="#1B2456">La Réunion</text>
+    <path d="M38 44 C52 32 80 34 92 46 C102 58 100 74 88 82 C72 90 46 88 34 78 C24 68 26 54 38 44 Z" fill="#EF3F34"/>
+    <circle cx="62" cy="60" r="8.5" fill="#fff"/><circle cx="62" cy="60" r="5" fill="#26408F"/>
   </g>
-
-  <!-- typographie -->
-  <text class="t c1" x="400" y="660" text-anchor="middle" font-size="46" font-weight="600" letter-spacing="14">SUR LA ROUTE</text>
-  <text class="t c1" x="400" y="738" text-anchor="middle" font-size="76" font-weight="800" letter-spacing="-1">des territoires</text>
-  <rect class="c4" x="290" y="760" width="220" height="38" rx="19"/>
-  <text class="t" x="400" y="787" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" letter-spacing="4">ÉDITION 2027</text>
+  
+  <g transform="translate(250,318) scale(.86)">
+    <g id="halo" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round">
+      <ellipse cx="22" cy="40" rx="27" ry="30"/>
+      <rect x="-90" y="40" width="80" height="150" rx="26"/>
+      <path d="M-34 78 C-24 60 54 58 66 80 C78 110 78 150 70 186 L66 186 C80 220 88 250 96 292 L40 296 L14 214 L-24 296 L-74 286 L-30 186 C-42 150 -46 106 -34 78 Z"/>
+      <path d="M40 82 C62 92 82 132 96 168 L72 182 C60 150 44 120 32 100 Z"/>
+    </g>
+    <!-- sac de couchage -->
+    <rect x="-92" y="44" width="78" height="34" rx="17" fill="#FFCB1F"/>
+    <path d="M-84 61 a7 7 0 1 1 8 6" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- sac à dos -->
+    <rect x="-90" y="70" width="70" height="118" rx="24" fill="#EF3F34"/>
+    <rect x="-82" y="128" width="50" height="44" rx="12" fill="#D9322A"/>
+    <path d="M-82 142 H-32" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- jambes -->
+    <path d="M-28 180 L20 180 L-18 286 L-62 278 Z" fill="#1F3578"/>
+    <path d="M8 180 L64 180 L84 286 L44 290 Z" fill="#26408F"/>
+    <path d="M30 196 L38 240 M-4 210 L-16 250" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- chaussures -->
+    <path d="M-66 274 C-70 288 -60 296 -40 296 L-12 296 C-10 288 -16 282 -26 280 Z" fill="#1B2456"/>
+    <path d="M42 284 C40 296 48 300 62 300 L102 300 C104 290 96 284 84 282 Z" fill="#1B2456"/>
+    <!-- buste -->
+    <path d="M-34 78 C-24 60 54 58 66 80 C78 110 78 150 70 186 L-30 186 C-42 150 -46 106 -34 78 Z" fill="#26408F"/>
+    <path d="M-30 184 H70" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-10 86 C-16 120 -14 150 -6 182" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <!-- bretelle -->
+    <path d="M-6 72 C14 92 12 150 -4 182" stroke="#EF3F34" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <!-- emblème EDLC -->
+    <g transform="translate(20,128) scale(.72)" fill="none" stroke="#fff" stroke-width="7.5">
+      <circle cx="0" cy="-27" r="8" fill="#fff" stroke="none"/>
+      <path d="M-15 -20 A15 15 0 0 0 15 -20"/><path d="M-15 22 A15 15 0 0 1 15 22"/>
+    </g>
+    <!-- bras avant + main -->
+    <path d="M40 82 C62 92 82 132 96 168 L74 178 C62 148 46 120 32 100 Z" fill="#26408F"/>
+    <path d="M58 124 C62 134 66 142 72 150" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <path d="M72 174 C70 186 76 198 88 198 C100 198 104 186 102 174 C100 166 90 162 82 164 C76 166 72 170 72 174 Z" fill="#F6C4A3"/>
+    <path d="M86 184 V196 M93 182 V195 M78 180 C78 186 80 190 82 194" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- tête -->
+    <path d="M12 58 L14 70 L32 70 L30 58 Z" fill="#F6C4A3"/>
+    <ellipse cx="22" cy="40" rx="23" ry="26" fill="#F6C4A3"/>
+    <path d="M-2 40 C-6 14 12 4 30 8 C46 12 52 26 46 34 C38 26 24 22 14 30 C10 36 8 44 4 50 C0 50 -2 46 -2 40 Z" fill="#1B2456"/>
+    <ellipse cx="6" cy="44" rx="5" ry="6" fill="#F6C4A3"/>
+    <path d="M6 41 C4 44 5 47 7 48" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30 37 C32 35 35 35 37 37" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 52 C33 57 40 55 43 49" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text class="t" x="400" y="660" text-anchor="middle" font-size="50" font-weight="600" fill="#26408F">Sur la route</text>
+  <text class="t" x="400" y="738" text-anchor="middle" font-size="76" font-weight="800" fill="#26408F" letter-spacing="-1.5">des territoires</text>
+  <rect x="300" y="760" width="200" height="36" rx="18" fill="#EF3F34"/>
+  <text class="t" x="400" y="785" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" letter-spacing="3">ÉDITION 2027</text>
 </svg>
