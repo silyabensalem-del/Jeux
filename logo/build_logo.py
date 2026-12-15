@@ -42,63 +42,19 @@ carte = f'''
 
 # Encart La Réunion (comme dans la vidéo SRT)
 reunion = f'''
-  <g transform="translate(540,512) scale(.8)">
+  <g transform="translate(588,514) scale(.78)">
     <rect width="118" height="96" rx="14" fill="#F3F5FA" stroke="#D9DEEC" stroke-width="2"/>
     <text x="12" y="22" class="t" font-size="12.5" font-weight="700" fill="{ENCRE}">La Réunion</text>
     <path d="M38 44 C52 32 80 34 92 46 C102 58 100 74 88 82 C72 90 46 88 34 78 C24 68 26 54 38 44 Z" fill="{ROUGE}"/>
     <circle cx="62" cy="60" r="8.5" fill="#fff"/><circle cx="62" cy="60" r="5" fill="{BLEU}"/>
   </g>'''
 
-# Marcheur dans le style des illustrations EDLC : corps et visage d'une seule couleur,
-# petite tête, grand corps arrondi, cheveux noirs en aplat, traits fins foncés, grandes mains au trait.
-C, INK = BLEU, "#121838"
-L = f'stroke="{INK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"'
-S = 'stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".35"'
-corps = f"""
-    <!-- tapis de sol + sac à dos -->
-    <rect x="-58" y="34" width="66" height="30" rx="15" fill="{JAUNE}"/>
-    <path d="M-44 49 m0 -3 a3 3 0 1 1 -3 3 a7 7 0 1 1 7 7" {L}/>
-    <rect x="-56" y="56" width="62" height="124" rx="22" fill="{ROUGE}"/>
-    <path d="M-48 120 C-34 124 -14 124 0 120 M-48 120 V160" {L}/>
-    <!-- jambes -->
-    <path d="M-8 184 L42 184 L6 296 L-32 288 Z" fill="{C}"/>
-    <path d="M34 184 L96 184 L122 292 L82 298 Z" fill="{C}"/>
-    <path d="M42 184 L50 210 M6 296 L-32 288 M82 298 L122 292" {L}/>
-    <path d="M58 230 c6 -6 12 0 6 6 c-6 6 4 10 8 4 c4 -6 10 -2 6 4" {S}/>
-    <path d="M-36 286 C-46 290 -48 302 -36 304 L6 304 C10 298 6 294 2 292 Z" fill="{INK}"/>
-    <path d="M78 296 C72 302 76 310 86 310 L128 310 C132 302 126 294 118 292 Z" fill="{INK}"/>
-    <!-- grand corps arrondi -->
-    <path d="M-16 74 C-16 54 12 46 42 46 C72 46 96 56 100 82 C104 112 100 160 96 188 L-12 188 C-20 150 -22 104 -16 74 Z" fill="{C}"/>
-    <path d="M-12 188 H96" {L}/>
-    <path d="M20 96 c8 -8 16 2 8 10 c-8 8 6 12 10 4 c4 -8 14 -2 8 6 c-6 8 6 10 10 2" {S}/>
-    <!-- bretelle -->
-    <path d="M10 50 C26 80 26 140 16 184" stroke="{ROUGE}" stroke-width="10" fill="none" stroke-linecap="round"/>
-    <!-- emblème EDLC -->
-    <g transform="translate(62,132) scale(.55)" fill="none" stroke="#fff" stroke-width="7.5">
-      <circle cx="0" cy="-27" r="8" fill="#fff" stroke="none"/>
-      <path d="M-15 -20 A15 15 0 0 0 15 -20"/><path d="M-15 22 A15 15 0 0 1 15 22"/>
-    </g>
-    <!-- long bras qui balance vers l'avant + grande main au trait -->
-    <path d="M82 58 C100 66 112 100 118 140 C122 168 124 190 124 206 L100 208 C98 186 94 160 88 136 C84 116 78 96 72 84 Z" fill="{C}"/>
-    <path d="M70 82 C80 100 86 118 88 136 C94 160 98 186 100 208" {L}/>
-    <path d="M98 206 C94 214 96 226 104 230 C112 234 124 232 130 224 C134 216 132 206 126 204 Z" fill="{C}" {L.replace('fill="none" ','')}/>
-    <path d="M106 220 c-2 6 2 10 6 8 M114 222 c-1 6 3 9 7 6 M122 218 c0 5 4 7 7 4" {L}/>
-    <!-- tête minuscule, même couleur que le corps -->
-    <path d="M32 40 L34 52 L50 52 L50 40 Z" fill="{C}"/>
-    <path d="M30 50 C36 54 46 54 52 50" {L}/>
-    <ellipse cx="42" cy="28" rx="17" ry="20" fill="{C}"/>
-    <path d="M24 26 C22 6 40 -2 54 6 C62 10 62 20 58 24 C52 16 42 16 34 20 C30 24 28 28 26 32 Z" fill="{INK}"/>
-    <path d="M27 30 c-5 0 -5 8 1 9" {L}/>
-    <path d="M44 27 q3 -3 6 0" {L}/>
-    <path d="M55 29 q3 3 -1 6" {L}/>
-    <path d="M43 38 q6 5 12 -1" {L}/>
-"""
-perso = f"""
-  <style>.halo *{{fill:#fff !important;stroke:#fff !important;stroke-width:14px !important;opacity:1 !important}}</style>
-  <g transform="translate(236,306) scale(.92)">
-    <g class="halo">{corps}</g>
-    {corps}
-  </g>"""
+# Marcheur : le personnage du logo d'origine, détouré et recoloré aux couleurs EDLC (marcheur.png)
+import base64, os
+_png = base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "marcheur.png"), "rb").read()).decode()
+MW, MH = 493, 647           # taille de marcheur.png
+H_PERSO = 372               # hauteur affichée
+perso = f'<image x="258" y="162" width="{MW*H_PERSO/MH:.1f}" height="{H_PERSO}" href="data:image/png;base64,{_png}"/>'
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 820" width="800" height="820">
   <!-- Charte EDLC : {BLEU} {VERT} {JAUNE} {ROUGE} {ORANGE} {ROSE} · titres Poppins, textes Open Sans -->
