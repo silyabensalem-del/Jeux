@@ -281,9 +281,9 @@ function sceneIntro(t) {
 }
 
 // Titre (Poppins) puis texte (Open Sans, en rouge) dans une carte
-const F_TITRE = '700 52px Poppins', F_TEXTE = "600 40px 'Open Sans'";
+const F_TITRE = '700 52px Poppins', F_TEXTE = "700 40px 'Open Sans'";
 const TITRE = ['En 2026, Entrepreneurs de la Cité', 's\u2019est lancé un défi\u00a0:'];
-const TEXTE = ['aller à la rencontre des réseaux', 'd\u2019accompagnement à la création', 'd\u2019entreprise dans toute la France.'];
+const TEXTE = ['Aller à la rencontre des réseaux', 'd\u2019accompagnement à la création', 'd\u2019entreprise dans toute la France.'];
 function sceneText(t) {
   const out = prog(t, T_MAP - 0.7, 0.7);
   if (t < T_TEXT || out >= 1) return;
@@ -308,7 +308,7 @@ function sceneText(t) {
 
 /* Le personnage sort du logo, descend sous le texte et marche sur la route */
 const LAND_X = 70, ROAD_Y = 935, ROAD_H = 190;
-const T_HOP = T_POP + 0.75, T_LAND = T_POP + 1.75, TURN = 0.18;
+const T_HOP = T_POP + 0.75, T_LAND = T_POP + 1.75;
 function sceneHero(t) {
   if (t < T_POP) return;
   const fade = 1 - eInOut(prog(t, T_MAP - 0.7, 0.7));
@@ -322,8 +322,6 @@ function sceneHero(t) {
   } else if (t < T_LAND) {                  // il se retourne et saute vers le bas à gauche
     const k = prog(t, T_HOP, T_LAND - T_HOP), e = eInOut(k);
     fx = mix(fx0, LAND_X, e); fy = mix(fy0, ROAD_Y, e) - 110 * Math.sin(Math.PI * k); h = mix(h0, ROAD_H, e);
-    dir = Math.cos(Math.PI * clamp((t - T_HOP) / TURN));                    // demi-tour
-    if (t > T_LAND - TURN) dir = -Math.cos(Math.PI * clamp((t - (T_LAND - TURN)) / TURN)); // re-demi-tour
     walk = clamp(k * 8); staticA = 1 - clamp(k * 8); phase = (t - T_HOP) * 9;
   } else {                                  // il marche de gauche à droite
     const k = (t - T_LAND) / (T_MAP - 0.2 - T_LAND);
