@@ -42,7 +42,7 @@ carte = f'''
 
 # Encart La Réunion (comme dans la vidéo SRT)
 reunion = f'''
-  <g transform="translate(588,514) scale(.78)">
+  <g transform="translate(140,410) scale(.8)">
     <rect width="118" height="96" rx="14" fill="#F3F5FA" stroke="#D9DEEC" stroke-width="2"/>
     <text x="12" y="22" class="t" font-size="12.5" font-weight="700" fill="{ENCRE}">La Réunion</text>
     <path d="M38 44 C52 32 80 34 92 46 C102 58 100 74 88 82 C72 90 46 88 34 78 C24 68 26 54 38 44 Z" fill="{ROUGE}"/>
@@ -72,3 +72,4 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 820" width="8
   <text class="t" x="400" y="785" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" letter-spacing="3">ÉDITION 2027</text>
 </svg>'''
 open(__file__.replace("build_logo.py", "logo-sur-la-route-2027.svg"), "w").write(svg)
+open(__file__.replace("build_logo.py", "logo-sur-la-route-2027-sans-reunion.svg"), "w").write(svg.replace(reunion, ""))

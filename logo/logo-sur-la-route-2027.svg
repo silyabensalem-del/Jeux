@@ -18,7 +18,7 @@
     <circle cx="101.5" cy="129.2" r="8.5" fill="#fff"/><circle cx="101.5" cy="129.2" r="5" fill="#EF3F34"/><circle cx="206.9" cy="101.1" r="8.5" fill="#fff"/><circle cx="206.9" cy="101.1" r="5" fill="#26408F"/><circle cx="348.1" cy="111.4" r="8.5" fill="#fff"/><circle cx="348.1" cy="111.4" r="5" fill="#EF3F34"/><circle cx="271.7" cy="218.5" r="8.5" fill="#fff"/><circle cx="271.7" cy="218.5" r="5" fill="#26408F"/><circle cx="285.9" cy="312.0" r="8.5" fill="#fff"/><circle cx="285.9" cy="312.0" r="5" fill="#EF3F34"/><circle cx="183.1" cy="300.6" r="8.5" fill="#fff"/><circle cx="183.1" cy="300.6" r="5" fill="#26408F"/><circle cx="130.2" cy="253.5" r="8.5" fill="#fff"/><circle cx="130.2" cy="253.5" r="5" fill="#EF3F34"/>
   </g>
   
-  <g transform="translate(588,514) scale(.78)">
+  <g transform="translate(140,410) scale(.8)">
     <rect width="118" height="96" rx="14" fill="#F3F5FA" stroke="#D9DEEC" stroke-width="2"/>
     <text x="12" y="22" class="t" font-size="12.5" font-weight="700" fill="#1B2456">La Réunion</text>
     <path d="M38 44 C52 32 80 34 92 46 C102 58 100 74 88 82 C72 90 46 88 34 78 C24 68 26 54 38 44 Z" fill="#EF3F34"/>
