@@ -25,51 +25,104 @@
     <circle cx="62" cy="60" r="8.5" fill="#fff"/><circle cx="62" cy="60" r="5" fill="#26408F"/>
   </g>
   
-  <g transform="translate(250,318) scale(.86)">
-    <g id="halo" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round">
-      <ellipse cx="22" cy="40" rx="27" ry="30"/>
-      <rect x="-90" y="40" width="80" height="150" rx="26"/>
-      <path d="M-34 78 C-24 60 54 58 66 80 C78 110 78 150 70 186 L66 186 C80 220 88 250 96 292 L40 296 L14 214 L-24 296 L-74 286 L-30 186 C-42 150 -46 106 -34 78 Z"/>
-      <path d="M40 82 C62 92 82 132 96 168 L72 182 C60 150 44 120 32 100 Z"/>
-    </g>
-    <!-- sac de couchage -->
-    <rect x="-92" y="44" width="78" height="34" rx="17" fill="#FFCB1F"/>
-    <path d="M-84 61 a7 7 0 1 1 8 6" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <style>.halo *{fill:#fff !important;stroke:#fff !important;stroke-width:14px !important;opacity:1 !important}</style>
+  <g transform="translate(240,312) scale(.9)">
+    <g class="halo">
+    <!-- tapis de sol roulé -->
+    <rect x="-64" y="26" width="66" height="40" rx="20" fill="#D9322A"/>
+    <circle cx="-44" cy="46" r="17" fill="#EF3F34"/>
+    <path d="M-44 46 m0 -3 a3 3 0 1 1 -3 3 a6 6 0 1 1 6 6 a10 10 0 1 1 -10 -10" stroke="#B8261F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
     <!-- sac à dos -->
-    <rect x="-90" y="70" width="70" height="118" rx="24" fill="#EF3F34"/>
-    <rect x="-82" y="128" width="50" height="44" rx="12" fill="#D9322A"/>
-    <path d="M-82 142 H-32" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- jambes -->
-    <path d="M-28 180 L20 180 L-18 286 L-62 278 Z" fill="#1F3578"/>
-    <path d="M8 180 L64 180 L84 286 L44 290 Z" fill="#26408F"/>
-    <path d="M30 196 L38 240 M-4 210 L-16 250" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- chaussures -->
-    <path d="M-66 274 C-70 288 -60 296 -40 296 L-12 296 C-10 288 -16 282 -26 280 Z" fill="#1B2456"/>
-    <path d="M42 284 C40 296 48 300 62 300 L102 300 C104 290 96 284 84 282 Z" fill="#1B2456"/>
+    <rect x="-66" y="58" width="70" height="122" rx="24" fill="#EF3F34"/>
+    <rect x="-74" y="112" width="44" height="62" rx="16" fill="#F89410"/>
+    <path d="M-74 134 H-30" stroke="#D97E0A" stroke-width="2.4"/>
+    <path d="M-60 70 C-58 90 -58 104 -56 112" stroke="#D9322A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <!-- jambe arrière -->
+    <path d="M-4 170 L36 172 L-20 282 L-52 270 Z" fill="#17225A"/>
+    <path d="M-74 266 C-80 276 -74 290 -58 292 L-24 292 C-20 284 -28 278 -40 276 L-48 268 Z" fill="#111A47"/>
+    <!-- jambe avant -->
+    <path d="M18 170 L66 170 L120 274 L90 288 Z" fill="#1E2C6E"/>
+    <path d="M86 284 C84 296 92 302 106 302 L140 302 C142 292 136 284 124 280 L116 272 Z" fill="#111A47"/>
+    <path d="M40 186 L84 262" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"/>
     <!-- buste -->
-    <path d="M-34 78 C-24 60 54 58 66 80 C78 110 78 150 70 186 L-30 186 C-42 150 -46 106 -34 78 Z" fill="#26408F"/>
-    <path d="M-30 184 H70" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M-10 86 C-16 120 -14 150 -6 182" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
-    <!-- bretelle -->
-    <path d="M-6 72 C14 92 12 150 -4 182" stroke="#EF3F34" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M-8 72 C2 60 50 58 64 70 C72 98 74 140 70 174 L-6 176 C-16 140 -18 100 -8 72 Z" fill="#1E2C6E"/>
+    <path d="M-6 174 H70" stroke="#2A3C88" stroke-width="2.4"/>
+    <!-- bras arrière (vers l'avant, main ouverte) -->
+    <path d="M52 72 C70 80 92 116 108 146 L92 156 C80 132 62 108 48 96 Z" fill="#1E2C6E"/>
+    <path d="M70 102 C78 112 84 122 90 132" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"/>
+    <path d="M94 150 C92 162 98 174 110 176 C122 178 128 168 126 158 C124 150 116 144 108 144 Z" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 166 L112 178 M117 164 L120 175 M104 166 L104 176" stroke="#17225A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- bretelles -->
+    <path d="M6 64 C22 86 22 130 10 170" stroke="#EF3F34" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M-4 68 C-14 100 -14 130 -8 160" stroke="#D9322A" stroke-width="9" fill="none" stroke-linecap="round"/>
     <!-- emblème EDLC -->
-    <g transform="translate(20,128) scale(.72)" fill="none" stroke="#fff" stroke-width="7.5">
+    <g transform="translate(52,128) scale(.6)" fill="none" stroke="#fff" stroke-width="7.5">
       <circle cx="0" cy="-27" r="8" fill="#fff" stroke="none"/>
       <path d="M-15 -20 A15 15 0 0 0 15 -20"/><path d="M-15 22 A15 15 0 0 1 15 22"/>
     </g>
-    <!-- bras avant + main -->
-    <path d="M40 82 C62 92 82 132 96 168 L74 178 C62 148 46 120 32 100 Z" fill="#26408F"/>
-    <path d="M58 124 C62 134 66 142 72 150" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
-    <path d="M72 174 C70 186 76 198 88 198 C100 198 104 186 102 174 C100 166 90 162 82 164 C76 166 72 170 72 174 Z" fill="#F6C4A3"/>
-    <path d="M86 184 V196 M93 182 V195 M78 180 C78 186 80 190 82 194" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- tête -->
-    <path d="M12 58 L14 70 L32 70 L30 58 Z" fill="#F6C4A3"/>
-    <ellipse cx="22" cy="40" rx="23" ry="26" fill="#F6C4A3"/>
-    <path d="M-2 40 C-6 14 12 4 30 8 C46 12 52 26 46 34 C38 26 24 22 14 30 C10 36 8 44 4 50 C0 50 -2 46 -2 40 Z" fill="#1B2456"/>
-    <ellipse cx="6" cy="44" rx="5" ry="6" fill="#F6C4A3"/>
-    <path d="M6 41 C4 44 5 47 7 48" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M30 37 C32 35 35 35 37 37" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M28 52 C33 57 40 55 43 49" stroke="#1B2456" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- bras avant replié, main sur la bretelle -->
+    <path d="M-6 80 C-22 96 -20 118 -4 124 L22 122 L22 106 L4 106 C2 98 4 90 2 84 Z" fill="#1E2C6E"/>
+    <path d="M-12 100 C-10 110 -6 116 0 118" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"/>
+    <rect x="12" y="98" width="24" height="26" rx="9" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 106 H26 M36 113 H26 M34 120 H26" stroke="#17225A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- cou + tête -->
+    <path d="M18 52 L20 66 L40 66 L38 52 Z" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 66 C22 74 40 74 48 66" stroke="#2A3C88" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="34" cy="34" rx="24" ry="26" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6 38 C-4 22 4 4 18 2 C20 -10 36 -14 46 -6 C58 -10 70 2 64 14 C70 20 66 28 60 26 C56 16 48 14 42 18 C36 12 28 14 26 22 C20 24 18 32 18 40 C16 48 12 50 8 48 Z" fill="#17225A"/>
+    <ellipse cx="16" cy="40" rx="5.5" ry="7" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="38" cy="32" r="2.6" fill="#17225A"/><circle cx="51" cy="31" r="2.6" fill="#17225A"/>
+    <path d="M47 36 C49 40 49 42 46 43" stroke="#17225A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 48 C41 53 49 52 53 46" stroke="#17225A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+    
+    <!-- tapis de sol roulé -->
+    <rect x="-64" y="26" width="66" height="40" rx="20" fill="#D9322A"/>
+    <circle cx="-44" cy="46" r="17" fill="#EF3F34"/>
+    <path d="M-44 46 m0 -3 a3 3 0 1 1 -3 3 a6 6 0 1 1 6 6 a10 10 0 1 1 -10 -10" stroke="#B8261F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <!-- sac à dos -->
+    <rect x="-66" y="58" width="70" height="122" rx="24" fill="#EF3F34"/>
+    <rect x="-74" y="112" width="44" height="62" rx="16" fill="#F89410"/>
+    <path d="M-74 134 H-30" stroke="#D97E0A" stroke-width="2.4"/>
+    <path d="M-60 70 C-58 90 -58 104 -56 112" stroke="#D9322A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <!-- jambe arrière -->
+    <path d="M-4 170 L36 172 L-20 282 L-52 270 Z" fill="#17225A"/>
+    <path d="M-74 266 C-80 276 -74 290 -58 292 L-24 292 C-20 284 -28 278 -40 276 L-48 268 Z" fill="#111A47"/>
+    <!-- jambe avant -->
+    <path d="M18 170 L66 170 L120 274 L90 288 Z" fill="#1E2C6E"/>
+    <path d="M86 284 C84 296 92 302 106 302 L140 302 C142 292 136 284 124 280 L116 272 Z" fill="#111A47"/>
+    <path d="M40 186 L84 262" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"/>
+    <!-- buste -->
+    <path d="M-8 72 C2 60 50 58 64 70 C72 98 74 140 70 174 L-6 176 C-16 140 -18 100 -8 72 Z" fill="#1E2C6E"/>
+    <path d="M-6 174 H70" stroke="#2A3C88" stroke-width="2.4"/>
+    <!-- bras arrière (vers l'avant, main ouverte) -->
+    <path d="M52 72 C70 80 92 116 108 146 L92 156 C80 132 62 108 48 96 Z" fill="#1E2C6E"/>
+    <path d="M70 102 C78 112 84 122 90 132" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"/>
+    <path d="M94 150 C92 162 98 174 110 176 C122 178 128 168 126 158 C124 150 116 144 108 144 Z" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 166 L112 178 M117 164 L120 175 M104 166 L104 176" stroke="#17225A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- bretelles -->
+    <path d="M6 64 C22 86 22 130 10 170" stroke="#EF3F34" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M-4 68 C-14 100 -14 130 -8 160" stroke="#D9322A" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <!-- emblème EDLC -->
+    <g transform="translate(52,128) scale(.6)" fill="none" stroke="#fff" stroke-width="7.5">
+      <circle cx="0" cy="-27" r="8" fill="#fff" stroke="none"/>
+      <path d="M-15 -20 A15 15 0 0 0 15 -20"/><path d="M-15 22 A15 15 0 0 1 15 22"/>
+    </g>
+    <!-- bras avant replié, main sur la bretelle -->
+    <path d="M-6 80 C-22 96 -20 118 -4 124 L22 122 L22 106 L4 106 C2 98 4 90 2 84 Z" fill="#1E2C6E"/>
+    <path d="M-12 100 C-10 110 -6 116 0 118" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"/>
+    <rect x="12" y="98" width="24" height="26" rx="9" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 106 H26 M36 113 H26 M34 120 H26" stroke="#17225A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- cou + tête -->
+    <path d="M18 52 L20 66 L40 66 L38 52 Z" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 66 C22 74 40 74 48 66" stroke="#2A3C88" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="34" cy="34" rx="24" ry="26" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6 38 C-4 22 4 4 18 2 C20 -10 36 -14 46 -6 C58 -10 70 2 64 14 C70 20 66 28 60 26 C56 16 48 14 42 18 C36 12 28 14 26 22 C20 24 18 32 18 40 C16 48 12 50 8 48 Z" fill="#17225A"/>
+    <ellipse cx="16" cy="40" rx="5.5" ry="7" fill="#FFFFFF" stroke="#17225A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="38" cy="32" r="2.6" fill="#17225A"/><circle cx="51" cy="31" r="2.6" fill="#17225A"/>
+    <path d="M47 36 C49 40 49 42 46 43" stroke="#17225A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 48 C41 53 49 52 53 46" stroke="#17225A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
   </g>
   <text class="t" x="400" y="660" text-anchor="middle" font-size="50" font-weight="600" fill="#26408F">Sur la route</text>
   <text class="t" x="400" y="738" text-anchor="middle" font-size="76" font-weight="800" fill="#26408F" letter-spacing="-1.5">des territoires</text>
