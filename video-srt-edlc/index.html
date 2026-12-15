@@ -56,9 +56,11 @@ const STEPS = [
   { lieu: 'Orléans', sub: 'Loiret', deps: ['45'], pins: [[1.91, 47.90]] },
   { lieu: 'La Réunion', sub: 'Océan Indien', deps: ['974'], pins: [R.reunion] },
   { lieu: 'Loire', sub: 'Auvergne-Rhône-Alpes', deps: ['42'], pins: [[4.39, 45.44]] },
-  { lieu: 'Mulhouse & Strasbourg', sub: 'Haut-Rhin & Bas-Rhin', deps: ['68', '67'], pins: [[7.34, 47.75], [7.75, 48.58]] },
-  { lieu: 'Reims & Charleville-Mézières', sub: 'Marne & Ardennes', deps: ['51', '08'], pins: [[4.03, 49.26], R.charleville] },
-  { lieu: 'Étang-Salé', sub: 'La Réunion', deps: ['974'], pins: [R.etangSale] },
+  { lieu: 'Mulhouse', sub: 'Haut-Rhin', deps: ['68'], pins: [[7.34, 47.75]] },
+  { lieu: 'Strasbourg', sub: 'Bas-Rhin', deps: ['67'], pins: [[7.75, 48.58]] },
+  { lieu: 'Reims', sub: 'Marne', deps: ['51'], pins: [[4.03, 49.26]] },
+  { lieu: 'Charleville-Mézières', sub: 'Ardennes', deps: ['08'], pins: [R.charleville] },
+  { lieu: 'Étang-Salé', sub: 'La Réunion', lieuCompte: 'La Réunion', deps: ['974'], pins: [R.etangSale] },
   { lieu: 'Bordeaux', sub: 'Gironde', deps: ['33'], pins: [R.bordeaux] },
   { lieu: 'Centre-Val de Loire', sub: 'Région', deps: ['37', '41', '28', '36', '18'], pins: [[1.33, 47.59], [0.69, 47.39], [1.49, 48.45], [1.69, 46.81], [2.40, 47.08]] },
   { lieu: 'Dunkerque', sub: 'Nord · Hauts-de-France', deps: ['59'], pins: [[2.38, 51.03]] },
@@ -111,7 +113,7 @@ for (const code in GEO) {
 const T_HOOK_OUT = 2.0, T_LOGO = 2.2, T_POP = T_LOGO + 1.8, T_TEXT = T_POP + 1.6, T_MAP = T_TEXT + 5.0;
 const START_POS = P([-3.2, 43.75]); // le personnage arrive depuis l'océan
 let tc = T_MAP + 1.0, prevXY = START_POS, prevRE = false;
-const seenDeps = new Set(), pinCount = {}, visitCount = {};
+const seenDeps = new Set(), seenPlaces = new Set(), pinCount = {}, visitCount = {};
 STEPS.forEach((s, i) => {
   s.n = i + 1;
   // passages comptés par département (ex. toutes les villes du Rhône)
@@ -135,13 +137,15 @@ STEPS.forEach((s, i) => {
   s.stay = Math.max(0.34, (0.5 + (s.pins.length > 1 ? 0.25 : 0)) * f);
   s.start = tc; s.arrive = tc + s.travel; tc = s.arrive + s.stay;
   s.newDeps = s.deps.filter(d => !seenDeps.has(d)); s.deps.forEach(d => seenDeps.add(d));
-  s.nbTerr = seenDeps.size;
+  const place = s.lieuCompte || s.lieu;
+  s.newPlace = !seenPlaces.has(place); seenPlaces.add(place);
+  s.nbTerr = seenPlaces.size;
   prevXY = s.xy; prevRE = s.inRE;
 });
 const T_OUTRO = tc + 1.0;
 const DURATION = T_OUTRO + 8;
 window.DURATION = DURATION;
-const NB_ETAPES = STEPS.length, NB_TERR = seenDeps.size;
+const NB_ETAPES = STEPS.length, NB_TERR = seenPlaces.size; // interventions / lieux différents
 
 /* ===================== OUTILS ===================== */
 function clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
@@ -242,7 +246,7 @@ function drawPlane(x, y, ang, sc = 1) {
 function sceneHook(t) {
   const out = eInOut(prog(t, T_HOOK_OUT, 0.4));
   if (out >= 1) return;
-  const lines = [[String(NB_ETAPES), ' étapes.'], [String(NB_TERR), ' territoires.'], ['1', ' défi.']];
+  const lines = [[String(NB_ETAPES), ' interventions.'], [String(NB_TERR), ' territoires.'], ['1', ' défi.']];
   ctx.save(); ctx.globalAlpha = 1 - out;
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   lines.forEach(([num, txt], i) => {
@@ -487,11 +491,11 @@ function sceneMap(t) {
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
     textCenter(String(val), 0, -9, '700 46px Poppins', '#fff');
-    textCenter(lbl, 0, 30, "700 14px 'Open Sans'", '#fff');
+    textCenter(lbl, 0, 30, `700 ${lbl.length > 11 ? 12 : 14}px 'Open Sans'`, '#fff');
     ctx.restore();
   };
-  counter(86, 606, 66, last ? last.n : 0, 'ÉTAPES', C.navy, bumpOf(() => true));
-  counter(232, 606, 66, last ? last.nbTerr : 0, 'TERRITOIRES', C.red, bumpOf(s => s.newDeps.length > 0));
+  counter(86, 606, 66, last ? last.n : 0, 'INTERVENTIONS', C.navy, bumpOf(() => true));
+  counter(232, 606, 66, last ? last.nbTerr : 0, 'TERRITOIRES', C.red, bumpOf(s => s.newPlace));
   ctx.restore();
 }
 
@@ -512,7 +516,7 @@ function sceneOutro(t) {
     textCenter(small, 0, 50, "700 19px 'Open Sans'", '#fff');
     ctx.restore();
   };
-  stat(W / 2 - 150, 300, String(NB_ETAPES), 'ÉTAPES', 0.7, C.navy);
+  stat(W / 2 - 150, 300, String(NB_ETAPES), 'INTERVENTIONS', 0.7, C.navy);
   stat(W / 2 + 150, 300, String(NB_TERR), 'TERRITOIRES', 0.9, C.red);
   const k3 = eOut(prog(t, T0 + 1.5, 0.7));
   textCenter('La prévention des risques,', W / 2, 482 + (1 - k3) * 10, "600 34px 'Open Sans'", C.navy, k3);
