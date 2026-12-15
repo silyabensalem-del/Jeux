@@ -28,7 +28,7 @@ pv = [P(*v) for v in VILLES]
 pins = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8.5" fill="#fff"/><circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{BLEU if i%2 else ROUGE}"/>' for i,(x,y) in enumerate(pv))
 
 carte = f'''
-  <g transform="translate(212,52) scale(1.3)">
+  <g transform="translate(142,61) scale(1.3)">
     <defs><path id="fr" d="{path(FR)}"/><clipPath id="clipFr"><use href="#fr"/></clipPath></defs>
     <use href="#fr" transform="translate(5,7)" fill="{BLEU}" opacity=".07"/>
     <g clip-path="url(#clipFr)">
@@ -42,7 +42,7 @@ carte = f'''
 
 # Encart La Réunion (comme dans la vidéo SRT)
 reunion = f'''
-  <g transform="translate(140,410) scale(.8)">
+  <g transform="translate(70,419) scale(.8)">
     <rect width="118" height="96" rx="14" fill="#F3F5FA" stroke="#D9DEEC" stroke-width="2"/>
     <text x="12" y="22" class="t" font-size="12.5" font-weight="700" fill="{ENCRE}">La Réunion</text>
     <path d="M38 44 C52 32 80 34 92 46 C102 58 100 74 88 82 C72 90 46 88 34 78 C24 68 26 54 38 44 Z" fill="{ROUGE}"/>
@@ -51,10 +51,10 @@ reunion = f'''
 
 # Marcheur : le personnage du logo d'origine, détouré et recoloré aux couleurs EDLC (marcheur.png)
 import base64, os
-_png = base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "marcheur.png"), "rb").read()).decode()
-MW, MH = 493, 647           # taille de marcheur.png
+_png = base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "marcheur-hd.png"), "rb").read()).decode()
+MW, MH = 1972, 2588         # taille de marcheur-hd.png
 H_PERSO = 372               # hauteur affichée
-perso = f'<image x="258" y="162" width="{MW*H_PERSO/MH:.1f}" height="{H_PERSO}" href="data:image/png;base64,{_png}"/>'
+perso = f'<image x="188" y="171" width="{MW*H_PERSO/MH:.1f}" height="{H_PERSO}" href="data:image/png;base64,{_png}"/>'
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 820" width="800" height="820">
   <!-- Charte EDLC : {BLEU} {VERT} {JAUNE} {ROUGE} {ORANGE} {ROSE} · titres Poppins, textes Open Sans -->
@@ -66,10 +66,8 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 820" width="8
   {carte}
   {reunion}
   {perso}
-  <text class="t" x="400" y="660" text-anchor="middle" font-size="50" font-weight="600" fill="{BLEU}">Sur la route</text>
-  <text class="t" x="400" y="738" text-anchor="middle" font-size="76" font-weight="800" fill="{BLEU}" letter-spacing="-1.5">des territoires</text>
-  <rect x="300" y="760" width="200" height="36" rx="18" fill="{ROUGE}"/>
-  <text class="t" x="400" y="785" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" letter-spacing="3">ÉDITION 2027</text>
+  <text class="t" x="400" y="652" text-anchor="middle" font-size="50" font-weight="600" fill="{BLEU}">Sur la route</text>
+  <text class="t" x="400" y="728" text-anchor="middle" font-size="76" font-weight="800" fill="{BLEU}" letter-spacing="-1.5">des territoires</text>
 </svg>'''
 open(__file__.replace("build_logo.py", "logo-sur-la-route-2027.svg"), "w").write(svg)
 open(__file__.replace("build_logo.py", "logo-sur-la-route-2027-sans-reunion.svg"), "w").write(svg.replace(reunion, ""))
