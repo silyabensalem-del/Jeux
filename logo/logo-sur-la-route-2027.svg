@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 820" width="800" height="820">
+  <!-- Palette officielle charte EDLC (Entrepreneurs de la Cité) -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;800&amp;display=swap');
+    .c1{fill:#26408F} .c2{fill:#36B995} .c3{fill:#FFCB1F} .c4{fill:#EF3F34} .c5{fill:#F89410} .c6{fill:#F597B8} .bg{fill:#FFFFFF}
+    .t{font-family:'Open Sans',Arial,sans-serif}
+  </style>
+  <defs>
+    <path id="fr" d="M207.4 17.5 L221.3 30.8 L239.6 38.4 L255.3 57.4 L271.0 51.7 L276.2 65.0 L297.1 74.5 L312.8 78.3 L328.5 89.7 L359.9 96.5 L349.4 114.4 L342.9 148.6 L325.9 158.1 L305.0 186.6 L305.0 203.7 L323.3 194.2 L328.5 213.2 L323.3 220.8 L331.1 239.8 L318.0 251.2 L328.5 277.8 L341.6 293.0 L328.5 302.5 L312.8 317.7 L299.7 319.6 L284.0 312.0 L271.0 308.2 L255.3 304.4 L237.0 312.0 L225.2 327.2 L227.8 344.3 L210.8 346.2 L189.9 342.4 L163.7 331.0 L137.6 331.0 L119.2 323.4 L99.6 310.1 L107.5 300.6 L112.7 270.2 L115.3 232.2 L116.6 217.0 L114.0 201.8 L93.1 179.0 L80.0 161.9 L66.9 152.4 L35.5 141.0 L22.5 133.4 L21.2 118.2 L32.9 108.7 L53.9 103.0 L77.4 112.5 L95.7 106.8 L108.8 108.7 L103.6 87.8 L95.7 68.8 L112.7 68.8 L116.6 82.1 L140.2 84.0 L150.6 78.3 L148.0 68.8 L174.2 59.3 L187.3 49.8 L187.3 23.2 Z"/>
+    <clipPath id="clipFr"><use href="#fr"/></clipPath>
+  </defs>
+  <rect class="bg" width="800" height="820"/>
+
+  <g transform="translate(175,48) scale(1.38)">
+    <!-- ombre douce -->
+    <use href="#fr" transform="translate(6,8)" fill="#26408F" opacity=".08"/>
+    <!-- 4 grandes zones -->
+    <g clip-path="url(#clipFr)">
+      <polygon class="c1" points="-11.5,-18.6 182.0,-18.6 182.0,95.4 221.3,148.6 168.9,194.2 -11.5,194.2"/>
+      <polygon class="c2" points="182.0,-18.6 407.0,-18.6 407.0,148.6 276.2,133.4 221.3,148.6 182.0,95.4"/>
+      <polygon class="c3" points="221.3,148.6 276.2,133.4 407.0,148.6 407.0,277.8 260.5,270.2 208.2,213.2"/>
+      <polygon class="c5" points="176.8,262.6 260.5,270.2 407.0,277.8 407.0,437.4 145.4,437.4 137.6,331.0 166.3,308.2"/>
+      <polygon class="c6" points="-11.5,194.2 168.9,194.2 221.3,148.6 208.2,213.2 260.5,270.2 176.8,262.6 166.3,308.2 137.6,331.0 145.4,437.4 -11.5,437.4"/>
+      <g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><polygon points="-11.5,-18.6 182.0,-18.6 182.0,95.4 221.3,148.6 168.9,194.2 -11.5,194.2"/><polygon points="182.0,-18.6 407.0,-18.6 407.0,148.6 276.2,133.4 221.3,148.6 182.0,95.4"/><polygon points="221.3,148.6 276.2,133.4 407.0,148.6 407.0,277.8 260.5,270.2 208.2,213.2"/><polygon points="176.8,262.6 260.5,270.2 407.0,277.8 407.0,437.4 145.4,437.4 137.6,331.0 166.3,308.2"/><polygon points="-11.5,194.2 168.9,194.2 221.3,148.6 208.2,213.2 260.5,270.2 176.8,262.6 166.3,308.2 137.6,331.0 145.4,437.4 -11.5,437.4"/></g>
+    </g>
+    <!-- Corse -->
+    <path class="c5" d="M354.7 300.6 L358.6 315.8 L354.7 361.4 L346.8 361.4 L333.7 342.4 L333.7 323.4 L352.0 312.0 Z"/>
+    <!-- itinéraire -->
+    <path d="M101.5 129.2 C119.0 124.5 178.5 86.2 206.9 101.1 C235.3 116.0 258.6 183.4 271.7 218.5 C284.9 253.7 300.6 298.3 285.9 312.0 C271.1 325.7 209.0 310.4 183.1 300.6 C157.1 290.8 139.0 261.3 130.2 253.5"
+          fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+    <g fill="#fff" stroke="#EF3F34" stroke-width="4"><circle cx="101.5" cy="129.2" r="6.5"/><circle cx="206.9" cy="101.1" r="6.5"/><circle cx="271.7" cy="218.5" r="6.5"/><circle cx="285.9" cy="312.0" r="6.5"/><circle cx="183.1" cy="300.6" r="6.5"/><circle cx="130.2" cy="253.5" r="6.5"/></g>
+  </g>
+
+  <!-- marcheur (pictogramme géométrique) -->
+  <g transform="translate(205,470) scale(1.55)" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#fff" stroke-width="10" fill="#fff"><!-- liseré blanc -->
+      <circle cx="2" cy="-84" r="12"/><rect x="-34" y="-70" width="26" height="42" rx="9"/>
+      <path d="M0 -64 L-4 -22 M-4 -22 L-22 20 M-4 -22 L16 16 M0 -58 L20 -36" stroke-width="28" fill="none"/>
+    </g>
+    <rect class="c3" x="-34" y="-82" width="28" height="14" rx="7"/>
+    <rect class="c4" x="-36" y="-70" width="28" height="44" rx="9"/>
+    <g stroke="#26408F" fill="none">
+      <path d="M0 -64 L-4 -22" stroke-width="18"/>
+      <path d="M-4 -22 L-22 20 M-4 -22 L16 16" stroke-width="13"/>
+      <path d="M0 -58 L20 -36" stroke-width="9"/>
+    </g>
+    <circle class="c1" cx="2" cy="-84" r="12"/>
+    <g transform="translate(-1,-50) scale(.42)" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="butt">
+      <circle cx="0" cy="-8" r="4.5" fill="#fff" stroke="none"/>
+      <path d="M-10 -10 A10 10 0 0 0 10 -10"/><path d="M-9 12 A9 9 0 0 1 9 12"/>
+    </g>
+  </g>
+
+  <!-- typographie -->
+  <text class="t c1" x="400" y="660" text-anchor="middle" font-size="46" font-weight="600" letter-spacing="14">SUR LA ROUTE</text>
+  <text class="t c1" x="400" y="738" text-anchor="middle" font-size="76" font-weight="800" letter-spacing="-1">des territoires</text>
+  <rect class="c4" x="290" y="760" width="220" height="38" rx="19"/>
+  <text class="t" x="400" y="787" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" letter-spacing="4">ÉDITION 2027</text>
+</svg>
