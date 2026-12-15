@@ -322,10 +322,10 @@ function sceneHero(t) {
   } else if (t < T_LAND) {                  // il se retourne et saute vers le bas à gauche
     const k = prog(t, T_HOP, T_LAND - T_HOP), e = eInOut(k);
     fx = mix(fx0, LAND_X, e); fy = mix(fy0, ROAD_Y, e) - 110 * Math.sin(Math.PI * k); h = mix(h0, ROAD_H, e);
-    walk = clamp(k * 8); staticA = 1 - clamp(k * 8); phase = (t - T_HOP) * 9;
+    walk = 0; staticA = 1 - clamp((k - 0.88) / 0.12); phase = 0; // saut dans la pose du logo, pas de marche en l'air
   } else {                                  // il marche de gauche à droite
     const k = (t - T_LAND) / (T_MAP - 0.2 - T_LAND);
-    fx = mix(LAND_X, W + 140, k); fy = ROAD_Y; h = ROAD_H; walk = 1; staticA = 0; phase = (t - T_HOP) * 9;
+    fx = mix(LAND_X, W + 140, k); fy = ROAD_Y; h = ROAD_H; walk = eOut(clamp((t - T_LAND) / 0.35)); staticA = 0; phase = (t - T_LAND) * 9;
   }
   ctx.save(); ctx.globalAlpha = fade;
   const kr = prog(t, T_LAND - 0.2, 0.4);
