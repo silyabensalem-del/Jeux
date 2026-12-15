@@ -49,61 +49,53 @@ reunion = f'''
     <circle cx="62" cy="60" r="8.5" fill="#fff"/><circle cx="62" cy="60" r="5" fill="{BLEU}"/>
   </g>'''
 
-# Marcheur : reprise du personnage du logo d'origine, redessiné en aplats (charte EDLC)
-NAVY, NAVY2, BLANC = "#1E2C6E", "#17225A", "#FFFFFF"
-L = f'stroke="{NAVY2}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"'
-W = 'stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"'
+# Marcheur dans le style des illustrations EDLC : corps et visage d'une seule couleur,
+# petite tête, grand corps arrondi, cheveux noirs en aplat, traits fins foncés, grandes mains au trait.
+C, INK = BLEU, "#121838"
+L = f'stroke="{INK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"'
+S = 'stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".35"'
 corps = f"""
-    <!-- tapis de sol roulé -->
-    <rect x="-64" y="26" width="66" height="40" rx="20" fill="#D9322A"/>
-    <circle cx="-44" cy="46" r="17" fill="{ROUGE}"/>
-    <path d="M-44 46 m0 -3 a3 3 0 1 1 -3 3 a6 6 0 1 1 6 6 a10 10 0 1 1 -10 -10" stroke="#B8261F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <!-- sac à dos -->
-    <rect x="-66" y="58" width="70" height="122" rx="24" fill="{ROUGE}"/>
-    <rect x="-74" y="112" width="44" height="62" rx="16" fill="{ORANGE}"/>
-    <path d="M-74 134 H-30" stroke="#D97E0A" stroke-width="2.4"/>
-    <path d="M-60 70 C-58 90 -58 104 -56 112" stroke="#D9322A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <!-- jambe arrière -->
-    <path d="M-4 170 L36 172 L-20 282 L-52 270 Z" fill="{NAVY2}"/>
-    <path d="M-74 266 C-80 276 -74 290 -58 292 L-24 292 C-20 284 -28 278 -40 276 L-48 268 Z" fill="#111A47"/>
-    <!-- jambe avant -->
-    <path d="M18 170 L66 170 L120 274 L90 288 Z" fill="{NAVY}"/>
-    <path d="M86 284 C84 296 92 302 106 302 L140 302 C142 292 136 284 124 280 L116 272 Z" fill="#111A47"/>
-    <path d="M40 186 L84 262" {W}/>
-    <!-- buste -->
-    <path d="M-8 72 C2 60 50 58 64 70 C72 98 74 140 70 174 L-6 176 C-16 140 -18 100 -8 72 Z" fill="{NAVY}"/>
-    <path d="M-6 174 H70" stroke="#2A3C88" stroke-width="2.4"/>
-    <!-- bras arrière (vers l'avant, main ouverte) -->
-    <path d="M52 72 C70 80 92 116 108 146 L92 156 C80 132 62 108 48 96 Z" fill="{NAVY}"/>
-    <path d="M70 102 C78 112 84 122 90 132" {W}/>
-    <path d="M94 150 C92 162 98 174 110 176 C122 178 128 168 126 158 C124 150 116 144 108 144 Z" fill="{BLANC}" {L.replace('fill="none" ','')}/>
-    <path d="M110 166 L112 178 M117 164 L120 175 M104 166 L104 176" {L}/>
-    <!-- bretelles -->
-    <path d="M6 64 C22 86 22 130 10 170" stroke="{ROUGE}" stroke-width="11" fill="none" stroke-linecap="round"/>
-    <path d="M-4 68 C-14 100 -14 130 -8 160" stroke="#D9322A" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <!-- tapis de sol + sac à dos -->
+    <rect x="-58" y="34" width="66" height="30" rx="15" fill="{JAUNE}"/>
+    <path d="M-44 49 m0 -3 a3 3 0 1 1 -3 3 a7 7 0 1 1 7 7" {L}/>
+    <rect x="-56" y="56" width="62" height="124" rx="22" fill="{ROUGE}"/>
+    <path d="M-48 120 C-34 124 -14 124 0 120 M-48 120 V160" {L}/>
+    <!-- jambes -->
+    <path d="M-8 184 L42 184 L6 296 L-32 288 Z" fill="{C}"/>
+    <path d="M34 184 L96 184 L122 292 L82 298 Z" fill="{C}"/>
+    <path d="M42 184 L50 210 M6 296 L-32 288 M82 298 L122 292" {L}/>
+    <path d="M58 230 c6 -6 12 0 6 6 c-6 6 4 10 8 4 c4 -6 10 -2 6 4" {S}/>
+    <path d="M-36 286 C-46 290 -48 302 -36 304 L6 304 C10 298 6 294 2 292 Z" fill="{INK}"/>
+    <path d="M78 296 C72 302 76 310 86 310 L128 310 C132 302 126 294 118 292 Z" fill="{INK}"/>
+    <!-- grand corps arrondi -->
+    <path d="M-16 74 C-16 54 12 46 42 46 C72 46 96 56 100 82 C104 112 100 160 96 188 L-12 188 C-20 150 -22 104 -16 74 Z" fill="{C}"/>
+    <path d="M-12 188 H96" {L}/>
+    <path d="M20 96 c8 -8 16 2 8 10 c-8 8 6 12 10 4 c4 -8 14 -2 8 6 c-6 8 6 10 10 2" {S}/>
+    <!-- bretelle -->
+    <path d="M10 50 C26 80 26 140 16 184" stroke="{ROUGE}" stroke-width="10" fill="none" stroke-linecap="round"/>
     <!-- emblème EDLC -->
-    <g transform="translate(52,128) scale(.6)" fill="none" stroke="#fff" stroke-width="7.5">
+    <g transform="translate(62,132) scale(.55)" fill="none" stroke="#fff" stroke-width="7.5">
       <circle cx="0" cy="-27" r="8" fill="#fff" stroke="none"/>
       <path d="M-15 -20 A15 15 0 0 0 15 -20"/><path d="M-15 22 A15 15 0 0 1 15 22"/>
     </g>
-    <!-- bras avant replié, main sur la bretelle -->
-    <path d="M-6 80 C-22 96 -20 118 -4 124 L22 122 L22 106 L4 106 C2 98 4 90 2 84 Z" fill="{NAVY}"/>
-    <path d="M-12 100 C-10 110 -6 116 0 118" {W}/>
-    <rect x="12" y="98" width="24" height="26" rx="9" fill="{BLANC}" {L.replace('fill="none" ','')}/>
-    <path d="M36 106 H26 M36 113 H26 M34 120 H26" {L}/>
-    <!-- cou + tête -->
-    <path d="M18 52 L20 66 L40 66 L38 52 Z" fill="{BLANC}" {L.replace('fill="none" ','')}/>
-    <path d="M14 66 C22 74 40 74 48 66" stroke="#2A3C88" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <ellipse cx="34" cy="34" rx="24" ry="26" fill="{BLANC}" {L.replace('fill="none" ','')}/>
-    <path d="M6 38 C-4 22 4 4 18 2 C20 -10 36 -14 46 -6 C58 -10 70 2 64 14 C70 20 66 28 60 26 C56 16 48 14 42 18 C36 12 28 14 26 22 C20 24 18 32 18 40 C16 48 12 50 8 48 Z" fill="{NAVY2}"/>
-    <ellipse cx="16" cy="40" rx="5.5" ry="7" fill="{BLANC}" {L.replace('fill="none" ','')}/>
-    <circle cx="38" cy="32" r="2.6" fill="{NAVY2}"/><circle cx="51" cy="31" r="2.6" fill="{NAVY2}"/>
-    <path d="M47 36 C49 40 49 42 46 43" {L}/>
-    <path d="M36 48 C41 53 49 52 53 46" {L}/>
+    <!-- long bras qui balance vers l'avant + grande main au trait -->
+    <path d="M82 58 C100 66 112 100 118 140 C122 168 124 190 124 206 L100 208 C98 186 94 160 88 136 C84 116 78 96 72 84 Z" fill="{C}"/>
+    <path d="M70 82 C80 100 86 118 88 136 C94 160 98 186 100 208" {L}/>
+    <path d="M98 206 C94 214 96 226 104 230 C112 234 124 232 130 224 C134 216 132 206 126 204 Z" fill="{C}" {L.replace('fill="none" ','')}/>
+    <path d="M106 220 c-2 6 2 10 6 8 M114 222 c-1 6 3 9 7 6 M122 218 c0 5 4 7 7 4" {L}/>
+    <!-- tête minuscule, même couleur que le corps -->
+    <path d="M32 40 L34 52 L50 52 L50 40 Z" fill="{C}"/>
+    <path d="M30 50 C36 54 46 54 52 50" {L}/>
+    <ellipse cx="42" cy="28" rx="17" ry="20" fill="{C}"/>
+    <path d="M24 26 C22 6 40 -2 54 6 C62 10 62 20 58 24 C52 16 42 16 34 20 C30 24 28 28 26 32 Z" fill="{INK}"/>
+    <path d="M27 30 c-5 0 -5 8 1 9" {L}/>
+    <path d="M44 27 q3 -3 6 0" {L}/>
+    <path d="M55 29 q3 3 -1 6" {L}/>
+    <path d="M43 38 q6 5 12 -1" {L}/>
 """
 perso = f"""
   <style>.halo *{{fill:#fff !important;stroke:#fff !important;stroke-width:14px !important;opacity:1 !important}}</style>
-  <g transform="translate(240,312) scale(.9)">
+  <g transform="translate(236,306) scale(.92)">
     <g class="halo">{corps}</g>
     {corps}
   </g>"""
