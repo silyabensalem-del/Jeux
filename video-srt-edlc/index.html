@@ -12,7 +12,7 @@
   @font-face { font-family: 'Open Sans'; font-weight: 700; src: url(assets/open-sans-latin-700-normal.woff2) format("woff2"); }
   html, body { margin: 0; background: #1b1f3a; height: 100%; }
   body { display: flex; align-items: center; justify-content: center; }
-  canvas { width: min(100vw, 100vh); height: min(100vw, 100vh); background: #fff; }
+  canvas { max-width: 100vw; max-height: 100vh; background: #fff; }
   #replay { position: fixed; bottom: 12px; right: 12px; font: 600 14px sans-serif; padding: 8px 14px; border: 0; border-radius: 6px; cursor: pointer; }
 </style>
 </head>
@@ -22,7 +22,11 @@
 <script src="geo-data.js"></script>
 <script>
 /* ===================== RÉGLAGES ===================== */
-const W = 1080, H = 1080;
+const FMT = new URLSearchParams(location.search).get('format') || window.__format || '1x1';
+const W = 1080, H = 1080;                 // zone de composition (carrée)
+const HC = FMT === '4x5' ? 1350 : 1080;   // hauteur réelle du canevas
+const OY = (HC - H) / 2;                  // décalage vertical en 4:5
+document.getElementById('c').height = HC;
 const C = {
   navy: '#121952', red: '#d62f35', orange: '#e2774f', green: '#3e9a7c',
   yellow: '#ecc25b', land: '#eef0f6', stroke: '#c9cede', bg: '#ffffff',
@@ -103,7 +107,7 @@ for (const code in GEO) {
 }
 
 /* ===================== TIMELINE ===================== */
-const T_POP = 2.5, T_TEXT = 4.2, T_MAP = 10.2;
+const T_HOOK_OUT = 2.0, T_LOGO = 2.2, T_POP = T_LOGO + 1.8, T_TEXT = T_POP + 1.6, T_MAP = T_TEXT + 5.0;
 const START_POS = P([-3.2, 43.75]); // le personnage arrive depuis l'océan
 let tc = T_MAP + 1.0, prevXY = START_POS, prevRE = false;
 const seenDeps = new Set(), pinCount = {}, visitCount = {};
@@ -124,15 +128,17 @@ STEPS.forEach((s, i) => {
   s.from = prevXY;
   s.flight = s.inRE !== prevRE;
   const dist = Math.hypot(s.xy[0] - prevXY[0], s.xy[1] - prevXY[1]);
-  s.travel = s.flight ? 1.25 : clamp(0.25 + dist / 620, 0.45, 1.0);
-  s.stay = 0.48 + (s.pins.length > 1 ? 0.25 : 0);
+  // rythme : posé sur les premières étapes, puis accéléré
+  const f = i < 4 ? 1 : Math.max(0.34, 1 - (i - 3) * 0.14);
+  s.travel = s.flight ? Math.max(0.7, 1.25 * f) : Math.max(0.28, clamp(0.25 + dist / 620, 0.45, 1.0) * f);
+  s.stay = Math.max(0.26, (0.5 + (s.pins.length > 1 ? 0.25 : 0)) * f);
   s.start = tc; s.arrive = tc + s.travel; tc = s.arrive + s.stay;
   s.newDeps = s.deps.filter(d => !seenDeps.has(d)); s.deps.forEach(d => seenDeps.add(d));
   s.nbTerr = seenDeps.size;
   prevXY = s.xy; prevRE = s.inRE;
 });
 const T_OUTRO = tc + 1.0;
-const DURATION = T_OUTRO + 7;
+const DURATION = T_OUTRO + 8;
 window.DURATION = DURATION;
 const NB_ETAPES = STEPS.length, NB_TERR = seenDeps.size;
 
@@ -231,19 +237,41 @@ function drawPlane(x, y, ang, sc = 1) {
 }
 
 /* ===================== SCÈNES ===================== */
+// Accroche : les chiffres clés dès la 1re seconde
+function sceneHook(t) {
+  const out = eInOut(prog(t, T_HOOK_OUT, 0.4));
+  if (out >= 1) return;
+  const lines = [[String(NB_ETAPES), ' étapes.'], [String(NB_TERR), ' territoires.'], ['1', ' défi.']];
+  ctx.save(); ctx.globalAlpha = 1 - out;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  lines.forEach(([num, txt], i) => {
+    const k = eOut(prog(t, i * 0.38, 0.45));
+    if (k <= 0) return;
+    ctx.font = '800 92px Poppins';
+    const wn = ctx.measureText(num).width, wt = ctx.measureText(txt).width;
+    const x = (W - wn - wt) / 2, y = 400 + i * 120 + (1 - k) * 26 - out * 30;
+    ctx.save(); ctx.globalAlpha *= k;
+    ctx.fillStyle = C.red; ctx.fillText(num, x, y);
+    ctx.fillStyle = C.navy; ctx.fillText(txt, x + wn, y);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
 function logoRect(t) {
-  const k = prog(t, 0.1, 1.1);
-  const size = 780 * (0.55 + 0.45 * eBack(k) + 0.04 * prog(t, 1, 3));
+  const lt = t - T_LOGO, k = prog(lt, 0, 1.0);
+  const size = 780 * (0.6 + 0.4 * eBack(k) + 0.03 * prog(lt, 0.8, 2));
   return { k, size, x: W / 2 - size / 2, y: H / 2 - size / 2 - 60 };
 }
 function sceneIntro(t) {
+  if (t < T_LOGO) return;
   const L = logoRect(t), out = eInOut(prog(t, T_POP, 0.45));
   if (out >= 1) return;
   ctx.save();
   ctx.globalAlpha = clamp(L.k * 2) * (1 - out);
   ctx.drawImage(logo, L.x, L.y, L.size, L.size);
   ctx.restore();
-  const k2 = eOut(prog(t, 1.3, 0.7));
+  const k2 = eOut(prog(t, T_LOGO + 0.8, 0.6));
   drawEDLC(W / 2, 985 - 14 * (1 - k2), 300, k2 * (1 - out));
 }
 
@@ -347,8 +375,8 @@ function sceneMap(t) {
   // encart Réunion
   roundRect(RE.x, RE.y, RE.w, RE.h, 16); ctx.fillStyle = '#f6f7fb'; ctx.fill();
   ctx.strokeStyle = C.stroke; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.font = "600 18px 'Open Sans'"; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-  ctx.fillText('Île de La Réunion', RE.x + 16, RE.y + 12);
+  ctx.font = "700 21px 'Open Sans'"; ctx.fillStyle = C.navy; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  ctx.fillText('Île de La Réunion', RE.x + 16, RE.y + 11);
   ctx.fillStyle = C.land; ctx.fill(PATHS['974']);
 
   // départements colorés à la 1re visite
@@ -392,24 +420,25 @@ function sceneMap(t) {
 
   // personnage / avion
   const st = persoState(t);
-  const hMap = 106, hRE = 84;
+  const hRE = 84, hAt = y => clamp(y - 125, 72, 106); // plus petit tout en haut (Nord) pour ne pas mordre sur le bandeau
   if (st.plane) {
     const k = st.k;
-    drawPerso(st.s.from[0], st.s.from[1], st.s.from[0] < RE.x + RE.w && st.s.from[1] > RE.y ? hRE : hMap, 0, 0, st.dir, 1 - prog(k, 0, 0.15));
+    drawPerso(st.s.from[0], st.s.from[1], st.s.from[0] < RE.x + RE.w && st.s.from[1] > RE.y ? hRE : hAt(st.s.from[1]), 0, 0, st.dir, 1 - prog(k, 0, 0.15));
     drawPlane(st.x, st.y, st.ang, 1.5 * Math.sin(Math.PI * clamp(k * 1.1)) + 0.4);
-    drawPerso(st.s.xy[0], st.s.xy[1], st.s.inRE ? hRE : hMap, 0, 0, 1, prog(k, 0.85, 0.15));
+    drawPerso(st.s.xy[0], st.s.xy[1], st.s.inRE ? hRE : hAt(st.s.xy[1]), 0, 0, 1, prog(k, 0.85, 0.15));
   } else {
-    drawPerso(st.x, st.y, st.inRE ? hRE : hMap, st.phase || 0, st.walk, st.dir, st.alpha);
+    drawPerso(st.x, st.y, st.inRE ? hRE : hAt(st.y), st.phase || 0, st.walk, st.dir, st.alpha);
   }
 
   // étiquette au-dessus du personnage
-  STEPS.forEach(s => {
-    const kin = prog(t, s.arrive, 0.3), kout = prog(t, s.arrive + s.stay + 0.15, 0.3);
+  STEPS.forEach((s, i) => {
+    const nx = STEPS[i + 1];
+    const kin = prog(t, s.arrive, 0.25), kout = nx ? prog(t, nx.start, 0.18) : prog(t, s.arrive + s.stay + 0.3, 0.3);
     if (kin <= 0 || kout >= 1) return;
     ctx.save(); ctx.globalAlpha *= eOut(kin) * (1 - kout);
-    ctx.font = '700 24px Poppins';
+    ctx.font = '700 26px Poppins';
     const label = s.lieu, tw = ctx.measureText(label).width, ph = 46, pw = tw + 32;
-    const hh = s.inRE ? hRE : hMap;
+    const hh = s.inRE ? hRE : hAt(s.xy[1]);
     let x = clamp(s.xy[0] - pw / 2, 14, W - pw - 14), y = s.xy[1] - hh - 22 - ph - (1 - eOut(kin)) * 10;
     if (y < 175) y = s.xy[1] + 16;
     ctx.shadowColor = 'rgba(18,25,82,.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
@@ -423,7 +452,7 @@ function sceneMap(t) {
 
   // ---- bandeau haut (hors zoom) ----
   ctx.save(); ctx.globalAlpha = eOut(a) * (1 - eInOut(out));
-  const hy = 26 - (1 - eOut(a)) * 30;
+  const hy = 26 - (1 - eOut(a)) * 30 - OY * 0.75;
   ctx.drawImage(logo, 22, hy - 6, 150, 150);
   ctx.textAlign = 'left';
   drawEDLC(W - 130, hy + 42, 220);
@@ -442,12 +471,12 @@ function sceneMap(t) {
     const maxW = W - 262 - (x0 + nw + 16);
     let fs = 32, sub = '  ·  ' + last.sub, wl, ws;
     do { ctx.font = `700 ${fs}px Poppins`; wl = ctx.measureText(last.lieu).width;
-         ctx.font = `400 ${Math.round(fs * 0.68)}px 'Open Sans'`; ws = ctx.measureText(sub).width; fs--; }
+         ctx.font = `600 ${Math.round(fs * 0.72)}px 'Open Sans'`; ws = ctx.measureText(sub).width; fs--; }
     while (wl + ws > maxW && fs > 20);
     fs++;
     ctx.font = `700 ${fs}px Poppins`; ctx.fillStyle = C.navy;
     ctx.fillText(last.lieu, x0 + nw + 16, y0 + 24);
-    ctx.font = `400 ${Math.round(fs * 0.68)}px 'Open Sans'`; ctx.fillStyle = '#5d6388';
+    ctx.font = `600 ${Math.round(fs * 0.72)}px 'Open Sans'`; ctx.fillStyle = '#5d6388';
     ctx.fillText(sub, x0 + nw + 16 + wl, y0 + 26);
     ctx.restore();
   }
@@ -457,52 +486,74 @@ function sceneMap(t) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(bump, bump);
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
-    textCenter(String(val), 0, -6, '700 40px Poppins', '#fff');
-    textCenter(lbl, 0, 28, "700 11px 'Open Sans'", '#fff');
+    textCenter(String(val), 0, -9, '700 46px Poppins', '#fff');
+    textCenter(lbl, 0, 30, "700 14px 'Open Sans'", '#fff');
     ctx.restore();
   };
-  counter(92, 600, 58, last ? last.n : 0, 'ÉTAPES', C.navy, bumpOf(() => true));
-  counter(220, 600, 58, last ? last.nbTerr : 0, 'TERRITOIRES', C.red, bumpOf(s => s.newDeps.length > 0));
+  counter(86, 606, 66, last ? last.n : 0, 'ÉTAPES', C.navy, bumpOf(() => true));
+  counter(232, 606, 66, last ? last.nbTerr : 0, 'TERRITOIRES', C.red, bumpOf(s => s.newDeps.length > 0));
   ctx.restore();
 }
 
+const SITE = 'entrepreneursdelacite.org';
 function sceneOutro(t) {
   const a = prog(t, T_OUTRO + 0.3, 0.6);
   if (a <= 0) return;
+  const T0 = T_OUTRO;
   ctx.save();
-  ctx.globalAlpha = eOut(a) * 0.92; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = eOut(a); ctx.fillStyle = '#fff'; ctx.fillRect(0, -OY, W, HC);
   ctx.globalAlpha = 1;
+  textCenter('Depuis janvier 2026', W / 2, 105, '800 50px Poppins', C.navy, eOut(prog(t, T0 + 0.4, 0.6)));
   const stat = (x, y, big, small, d, col) => {
-    const k = eOut(prog(t, T_OUTRO + d, 0.7));
+    const k = eOut(prog(t, T0 + d, 0.7));
     ctx.save(); ctx.globalAlpha = k; ctx.translate(x, y + (1 - k) * 30);
-    ctx.beginPath(); ctx.arc(0, 0, 128, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
-    textCenter(big, 0, -14, '800 86px Poppins', '#fff');
-    textCenter(small[0], 0, 56, "700 19px 'Open Sans'", '#fff');
-    textCenter(small[1], 0, 80, "700 19px 'Open Sans'", '#fff');
+    ctx.beginPath(); ctx.arc(0, 0, 112 * (0.85 + 0.15 * eBack(k)), 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    textCenter(big, 0, -16, '800 80px Poppins', '#fff');
+    textCenter(small, 0, 50, "700 19px 'Open Sans'", '#fff');
     ctx.restore();
   };
-  textCenter('Depuis janvier 2026', W / 2, 135, '800 50px Poppins', C.navy, eOut(prog(t, T_OUTRO + 0.4, 0.6)));
-  stat(W / 2 - 160, 350, String(NB_ETAPES), ['ÉTAPES', ''], 0.7, C.navy);
-  stat(W / 2 + 160, 350, String(NB_TERR), ['TERRITOIRES', 'PARCOURUS'], 0.95, C.red);
-  const k3 = eOut(prog(t, T_OUTRO + 1.6, 0.8));
-  textCenter('La prévention des risques,', W / 2, 560, "600 34px 'Open Sans'", C.navy, k3);
-  textCenter('avant tout un sujet de terrain.', W / 2, 606, "600 34px 'Open Sans'", C.navy, k3);
-  const k4 = eOut(prog(t, T_OUTRO + 2.4, 0.9));
-  ctx.save(); ctx.globalAlpha = k4; const s = 270 * (0.85 + 0.15 * k4);
-  ctx.drawImage(logo, W / 2 - s / 2, 790 - s / 2, s, s); ctx.restore();
-  const k5 = eOut(prog(t, T_OUTRO + 2.9, 0.8));
-  drawEDLC(W / 2, 995 - (1 - k5) * 12, 290, k5);
+  stat(W / 2 - 150, 300, String(NB_ETAPES), 'ÉTAPES', 0.7, C.navy);
+  stat(W / 2 + 150, 300, String(NB_TERR), 'TERRITOIRES', 0.9, C.red);
+  const k3 = eOut(prog(t, T0 + 1.5, 0.7));
+  textCenter('La prévention des risques,', W / 2, 482 + (1 - k3) * 10, "600 34px 'Open Sans'", C.navy, k3);
+  textCenter('avant tout un sujet de terrain.', W / 2, 527 + (1 - k3) * 10, "600 34px 'Open Sans'", C.navy, k3);
+  // appel à l'action
+  const k4 = eOut(prog(t, T0 + 2.4, 0.7));
+  textCenter('Vous accompagnez des créateurs d\u2019entreprise\u00a0?', W / 2, 630 + (1 - k4) * 10, '700 33px Poppins', C.navy, k4);
+  const k5 = eOut(prog(t, T0 + 2.9, 0.6));
+  if (k5 > 0) {
+    ctx.save(); ctx.globalAlpha *= k5;
+    ctx.font = '700 30px Poppins';
+    const lbl = 'Rencontrons-nous \u2192 ' + SITE, bw = ctx.measureText(lbl).width + 64, bx = (W - bw) / 2, by = 680;
+    const sc = 0.9 + 0.1 * eBack(k5);
+    ctx.translate(W / 2, by + 32); ctx.scale(sc, sc); ctx.translate(-W / 2, -(by + 32));
+    roundRect(bx, by, bw, 64, 32); ctx.fillStyle = C.red; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, W / 2, by + 34);
+    ctx.restore();
+  }
+  // logos côte à côte
+  const k6 = eOut(prog(t, T0 + 3.5, 0.8));
+  ctx.save(); ctx.globalAlpha = k6;
+  ctx.drawImage(logo, W / 2 - 280 - 100, 790 + (1 - k6) * 12, 200, 200);
+  ctx.fillStyle = 'rgba(18,25,82,.18)'; ctx.fillRect(W / 2 - 60, 830, 2, 120);
+  ctx.restore();
+  drawEDLC(W / 2 + 175, 890 + (1 - k6) * 12, 300, k6);
   ctx.restore();
 }
 
 function render(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 1; ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  sceneMap(t); sceneIntro(t); sceneText(t); sceneHero(t); sceneOutro(t);
-  const f = prog(t, DURATION - 0.5, 0.5);
-  if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  ctx.globalAlpha = 1; ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, HC);
+  ctx.translate(0, OY);
+  sceneMap(t); sceneHook(t); sceneIntro(t); sceneText(t); sceneHero(t); sceneOutro(t);
 }
 window.render = render;
+window.CUES = {
+  duration: DURATION, hookLines: [0, 0.38, 0.76], logo: T_LOGO, pop: T_POP, hop: T_HOP, land: T_LAND,
+  text: T_TEXT, map: T_MAP, outro: T_OUTRO,
+  arrivals: STEPS.map(s => ({ t: s.arrive, n: s.n, nouveau: s.newDeps.length > 0, pins: s.pins.length })),
+  flights: STEPS.filter(s => s.flight).map(s => ({ t: s.start, d: s.travel })),
+};
 const imgReady = i => new Promise(r => i.complete ? r() : (i.onload = r));
 window.ready = Promise.all([
   ...['600', '700', '800'].map(w => document.fonts.load(w + ' 20px Poppins')),

@@ -1,18 +1,29 @@
-# SRT EDLC – « Sur la route des territoires » (mini-vidéo animée)
+# SRT EDLC – « Sur la route des territoires » (vidéo animée LinkedIn)
 
-- **Vidéo finale** : `SRT-EDLC-sur-la-route-des-territoires.mp4` (1080×1080, 30 i/s, ~71 s, sans son)
-- **Aperçu dans le navigateur** : ouvrir `index.html` (bouton « Rejouer »)
+## Fichiers finaux
+| Fichier | Format | Usage conseillé |
+|---|---|---|
+| `SRT-EDLC-sur-la-route-des-territoires-1x1.mp4` | 1080×1080 (carré), ~49 s, son | post LinkedIn standard |
+| `SRT-EDLC-sur-la-route-des-territoires-4x5.mp4` | 1080×1350 (4:5), ~49 s, son | prend plus de place dans le fil mobile |
+
+Aperçu dans le navigateur : `index.html` (ou `index.html?format=4x5`).
 
 ## Déroulé
-1. Logo (0–3,6 s)
-2. Texte du défi 2026 (3,6–9,6 s)
-3. Carte : le personnage du logo marche d'étape en étape (40 étapes, dans l'ordre chronologique) ; chaque nouveau département se colore en rouge, les retours ajoutent une épingle orange ; trajets en avion vers / depuis La Réunion ; compteurs « étapes » et « territoires »
-4. Conclusion : « 40 étapes · 33 territoires », message de prévention, logo
-
-Le personnage est découpé du logo (`assets/perso-haut.png`, `assets/perso-complet.png`) ; ses jambes sont redessinées pour l'animation de marche.
+1. **Accroche** (0–2 s) : « 40 étapes. 33 territoires. 1 défi. »
+2. **Logo SRT + logo EDLC**, puis le personnage sort du logo et part marcher
+3. **Le défi** : titre (Poppins) + texte rouge (Open Sans), le personnage traverse l'écran
+4. **Carte** : 40 étapes dans l'ordre chronologique, rythme posé puis accéléré ; nouveaux départements en rouge, retours en orange (« 2e fois »… comptés par territoire) ; vols vers / depuis La Réunion
+5. **Conclusion** : chiffres, message de prévention, appel à l'action (entrepreneursdelacite.org), logos
 
 ## Modifier
-Dans `index.html`, tableau `STEPS` : ordre des étapes, lieu affiché, départements à colorer, coordonnées des épingles.
-Puis régénérer : `node export.js 30 SRT-EDLC-sur-la-route-des-territoires.mp4` (Playwright + ffmpeg).
+- Étapes : tableau `STEPS` dans `index.html`
+- Rythme de la carte : variable `f` (section TIMELINE)
+- Tout régénérer (vidéos + son) : `./build.sh` (node + playwright, python3 + numpy/scipy, ffmpeg)
 
-Fond de carte : [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson) · Polices : Poppins (titres), Open Sans (textes) (OFL). Logos : `assets/logo.png` (SRT), `assets/logo-edlc.png` (EDLC).
+## Son
+Bande-son **synthétisée par `audio.py`** (aucun échantillon externe, donc libre de droits) : nappe + arpège + basse légère,
+« pop » à chaque épingle, souffle pour les vols. Volume : environ −17 LUFS, crête −3 dBFS.
+
+## Crédits
+Fond de carte : [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson) · Polices : Poppins, Open Sans (licence OFL) ·
+Logos : `assets/logo.png` (SRT), `assets/logo-edlc.png` (EDLC) · Personnage découpé du logo SRT (`assets/perso-*.png`).
