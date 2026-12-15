@@ -26,4 +26,4 @@ Bande-son **synthétisée par `audio.py`** (aucun échantillon externe, donc lib
 
 ## Crédits
 Fond de carte : [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson) · Polices : Poppins, Open Sans (licence OFL) ·
-Logos : `assets/logo-srt.png` + `assets/logo-srt-picto.png` (SRT), `assets/logo-edlc.png` (EDLC) · Personnage découpé du nouveau logo SRT, avec son liseré blanc (`assets/perso-*.png`). Palette : bleu #26408F, rouge EDLC #E53D34.
+Logos : `assets/logo.png` (SRT), `assets/logo-edlc.png` (EDLC) · Personnage découpé du logo SRT (`assets/perso-*.png`).
