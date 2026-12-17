@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(BASE, '..', 'images')
-OUT = os.path.join(BASE, 'frames_v26raw')
+OUT = os.path.join(BASE, 'frames_v27raw')
 os.makedirs(OUT, exist_ok=True)
 
 W = H = 1080
@@ -114,7 +114,7 @@ DIG = '2027'
 dsp = [sprite(ch, f_year, WHITE) for ch in DIG]
 adv = [f_year.getlength(ch) for ch in DIG]
 lines = [sprite('Ensemble, faisons de 2027 une année', f_line, WHITE),
-         sprite('solidaire et riche en réussites\u202f!', f_line, WHITE)]
+         sprite('solidaire, engagée et audacieuse\u202f!', f_line, WHITE)]
 f_end1 = ImageFont.truetype(FD + 'Inter-Bold.otf', 30 * SS)
 f_end2 = ImageFont.truetype(FD + 'InterDisplay-Black.otf', 132 * SS)
 end_l1 = sprite('LA FORCE DU', f_end1, RED, spacing=11 * SS)
