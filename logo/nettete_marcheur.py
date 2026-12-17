@@ -6,7 +6,7 @@ im=np.array(Image.open(os.path.join(D,'marcheur.png')).convert('RGBA')).astype(n
 S=4; H,W=im.shape[:2]
 big=cv2.resize(im,(W*S,H*S),interpolation=cv2.INTER_CUBIC)
 rgb,a=big[...,:3],big[...,3]/255
-pal=np.array([[38,64,141],[31,54,116],[17,22,48],[253,253,253],[239,63,53],[109,26,33],[246,147,20]],np.float32)
+pal=np.array([[38,64,143],[31,54,116],[17,22,48],[253,253,253],[239,63,52],[109,26,33],[248,148,16]],np.float32)
 lab=np.argmin(((rgb[...,None,:]-pal)**2).sum(-1),-1).astype(np.uint8)
 lab=cv2.medianBlur(lab,5)
 out=pal[lab]
