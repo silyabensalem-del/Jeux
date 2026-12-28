@@ -199,39 +199,52 @@ function flightCtrl(a, b) { return [Math.min(a[0], b[0]) - 120, (a[1] + b[1]) / 
 
 /* ===================== PERSONNAGE (issu du logo) =====================
    Haut du corps = découpe du logo ; jambes redessinées pour la marche. */
-const PERSO = { w: 517, h: 683, hipY: 400, hipBack: 212, hipFront: 318, leg: 236 };
-function drawLeg(angle, front) {
-  ctx.save(); ctx.translate(front ? PERSO.hipFront : PERSO.hipBack, PERSO.hipY); ctx.rotate(angle);
-  const leg = new Path2D();
-  leg.moveTo(-56, -10); leg.lineTo(56, -10); leg.lineTo(44, PERSO.leg); leg.lineTo(-42, PERSO.leg); leg.closePath();
-  const shoe = new Path2D(); shoe.roundRect(-40, -6, 112, 42, [10, 26, 14, 10]);
-  // liseré blanc (style « sticker » du logo)
-  ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 12;
-  ctx.stroke(leg);
-  ctx.save(); ctx.translate(0, PERSO.leg); ctx.rotate(-angle * 0.8); ctx.stroke(shoe); ctx.restore();
-  ctx.fillStyle = front ? C.pants : C.pantsBack; ctx.fill(leg);
-  ctx.fillStyle = C.shoe;
-  ctx.translate(0, PERSO.leg); ctx.rotate(-angle * 0.8); ctx.fill(shoe);
+const PERSO = { w: 517, h: 683, hipY: 395, hipBack: 248, hipFront: 274, thigh: 128, shin: 125 };
+/* Une jambe en deux segments (cuisse + tibia) avec genou qui plie pendant le pas.
+   th = angle de la cuisse (positif = vers l'avant), knee = flexion du genou. */
+function legPoints(hx, th, knee) {
+  const kx = hx + Math.sin(th) * PERSO.thigh, ky = PERSO.hipY + Math.cos(th) * PERSO.thigh;
+  const sh = th - knee;
+  return { kx, ky, ax: kx + Math.sin(sh) * PERSO.shin, ay: ky + Math.cos(sh) * PERSO.shin, sh };
+}
+function drawLeg(hx, L, front) {
+  const col = front ? C.pants : C.pantsBack;
+  const seg = (w, c) => {
+    ctx.strokeStyle = c; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(hx, PERSO.hipY); ctx.lineTo(L.kx, L.ky); ctx.stroke();
+    ctx.lineWidth = w - 12; ctx.beginPath(); ctx.moveTo(L.kx, L.ky); ctx.lineTo(L.ax, L.ay); ctx.stroke();
+  };
+  const shoe = new Path2D(); shoe.roundRect(-34, -12, 110, 40, [10, 24, 12, 10]);
+  ctx.save(); ctx.translate(L.ax, L.ay); ctx.rotate(-L.sh * 0.6);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.stroke(shoe);
   ctx.restore();
+  seg(96 + 12, '#fff');            // liseré blanc (style « sticker » du logo)
+  seg(96, col);
+  ctx.save(); ctx.translate(L.ax, L.ay); ctx.rotate(-L.sh * 0.6); ctx.fillStyle = C.shoe; ctx.fill(shoe); ctx.restore();
 }
 /* x, y = position des pieds ; h = hauteur en px ; phase = cycle de marche ; walking = 0..1 */
 function drawPerso(x, y, h, phase, walking, dir = 1, alpha = 1) {
   if (!persoTop.complete || alpha <= 0) return;
   const s = h / PERSO.h;
-  const swing = Math.sin(phase) * 0.5 * walking;
-  const bob = -Math.abs(Math.cos(phase)) * 14 * walking + (1 - walking) * Math.sin(phase * 0.5) * 3;
+  const A = 0.52 * walking;
+  const gait = ph => legPoints(0, A * Math.sin(ph), walking * 0.8 * Math.pow(Math.max(0, Math.cos(ph)), 1.5));
+  const Lf = gait(phase), Lb = gait(phase + Math.PI);
+  // le corps descend quand les jambes s'écartent : le pied le plus bas touche le sol
+  const ground = Math.max(Lf.ay, Lb.ay) + 28;
+  const lift = PERSO.h - ground + (1 - walking) * Math.sin(phase * 0.5) * 3;
   ctx.save(); ctx.globalAlpha *= alpha;
   // ombre
   ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.32);
   ctx.beginPath(); ctx.arc(0, 0, h * 0.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(38,64,143,.12)'; ctx.fill(); ctx.restore();
   ctx.translate(x, y); ctx.scale(dir * s, s);
-  ctx.translate(-PERSO.w / 2 - 15, -PERSO.h + bob);
-  const tilt = walking * 0.04;
+  ctx.translate(-PERSO.w / 2 - 15, -PERSO.h + lift);
+  const tilt = walking * 0.035;
   ctx.translate(PERSO.w / 2, PERSO.h); ctx.rotate(tilt); ctx.translate(-PERSO.w / 2, -PERSO.h);
-  drawLeg(-swing, false);
-  drawLeg(swing, true);
+  const off = (L, hx) => ({ ...L, kx: L.kx + hx, ax: L.ax + hx });
+  drawLeg(PERSO.hipBack, off(Lb, PERSO.hipBack), false);
+  drawLeg(PERSO.hipFront, off(Lf, PERSO.hipFront), true);
   // haut du corps, léger balancement
-  ctx.save(); ctx.translate(PERSO.w * 0.52, PERSO.hipY); ctx.rotate(Math.sin(phase * 2) * 0.015 * walking); ctx.translate(-PERSO.w * 0.52, -PERSO.hipY);
+  ctx.save(); ctx.translate(PERSO.w * 0.52, PERSO.hipY); ctx.rotate(Math.sin(phase * 2) * 0.012 * walking); ctx.translate(-PERSO.w * 0.52, -PERSO.hipY);
   ctx.drawImage(persoTop, 0, 0);
   ctx.restore();
   ctx.restore();
@@ -327,10 +340,10 @@ function sceneHero(t) {
   } else if (t < T_LAND) {                  // il se retourne et saute vers le bas à gauche
     const k = prog(t, T_HOP, T_LAND - T_HOP), e = eInOut(k);
     fx = mix(fx0, LAND_X, e); fy = mix(fy0, ROAD_Y, e) - 110 * Math.sin(Math.PI * k); h = mix(h0, ROAD_H, e);
-    walk = 0; staticA = 1 - clamp((k - 0.88) / 0.12); phase = 0; // saut dans la pose du logo, pas de marche en l'air
+    walk = 0; staticA = 1; phase = 0; // saut dans la pose du logo, pas de marche en l'air
   } else {                                  // il marche de gauche à droite
     const k = (t - T_LAND) / (T_MAP - 0.2 - T_LAND);
-    fx = mix(LAND_X, W + 140, k); fy = ROAD_Y; h = ROAD_H; walk = eOut(clamp((t - T_LAND) / 0.35)); staticA = 0; phase = (t - T_LAND) * 9;
+    fx = mix(LAND_X, W + 140, k); fy = ROAD_Y; h = ROAD_H; walk = 0.85 + 0.15 * eOut(clamp((t - T_LAND) / 0.3)); staticA = 0; phase = Math.PI / 2 + (t - T_LAND) * 9; // repart jambes écartées, comme la pose du logo
   }
   ctx.save(); ctx.globalAlpha = fade;
   const kr = prog(t, T_LAND - 0.2, 0.4);
