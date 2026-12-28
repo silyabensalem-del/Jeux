@@ -13,7 +13,7 @@ Aperçu dans le navigateur : `index.html` (ou `index.html?format=4x5`).
 2. **Logo SRT + logo EDLC**, puis le personnage sort du logo et part marcher
 3. **Le défi** : titre (Poppins) + texte rouge (Open Sans), le personnage traverse l'écran
 4. **Carte** : 42 interventions dans l'ordre chronologique (compteur de lieux différents : Étang-Salé compte comme La Réunion), rythme posé puis légèrement accéléré ; nouveaux départements en rouge, retours en orange (« 2e fois »… comptés par territoire) ; vols vers / depuis La Réunion
-5. **Conclusion** : chiffres, message de prévention, appel à l'action (entrepreneursdelacite.org), logos
+5. **Conclusion** : chiffres, message de prévention, appel à l'action « La prochaine étape est peut-être chez vous ? », logos
 
 ## Modifier
 - Étapes : tableau `STEPS` dans `index.html`
@@ -26,4 +26,6 @@ Bande-son **synthétisée par `audio.py`** (aucun échantillon externe, donc lib
 
 ## Crédits
 Fond de carte : [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson) · Polices : Poppins, Open Sans (licence OFL) ·
-Logos : `assets/logo.png` (SRT), `assets/logo-edlc.png` (EDLC) · Personnage découpé du logo SRT (`assets/perso-*.png`).
+Logos : `assets/logo-srt.png` (SRT, sac à dos recoloré en rouge ; `logo-srt-picto.png` pour le bandeau de la carte), `assets/logo-edlc.png` (EDLC) · Personnage découpé du logo SRT (`assets/perso-*.png`).
+
+Palette alignée sur le logo : bleu `#26408F` et rouge `#E53D34` en couleurs principales ; orange, vert et jaune du logo en accents.

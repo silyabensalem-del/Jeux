@@ -28,9 +28,9 @@ const HC = FMT === '4x5' ? 1350 : 1080;   // hauteur réelle du canevas
 const OY = (HC - H) / 2;                  // décalage vertical en 4:5
 document.getElementById('c').height = HC;
 const C = {
-  navy: '#121952', red: '#d62f35', orange: '#e2774f', green: '#3e9a7c',
-  yellow: '#ecc25b', land: '#eef0f6', stroke: '#c9cede', bg: '#ffffff',
-  pants: '#0f1a57', shoe: '#0b1240'
+  navy: '#26408f', red: '#e53d34', orange: '#f89510', green: '#36b996',
+  yellow: '#ffcc1e', land: '#eef0f6', stroke: '#c9cede', bg: '#ffffff',
+  pants: '#244398', pantsBack: '#1f3a84', shoe: '#1d397a'
 };
 /* Étapes dans l'ordre chronologique.
    lieu : texte affiché · deps : départements colorés à cette étape · pins : [lon, lat] des épingles
@@ -160,8 +160,10 @@ function hexMix(h1, h2, k) {
 }
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const loadImg = src => { const i = new Image(); i.src = src; return i; };
-const logo = loadImg('assets/logo.png'), persoTop = loadImg('assets/perso-haut.png'), persoFull = loadImg('assets/perso-complet.png'), logoEDLC = loadImg('assets/logo-edlc.png');
+const logo = loadImg('assets/logo-srt.png'), picto = loadImg('assets/logo-srt-picto.png'), persoTop = loadImg('assets/perso-haut.png'), persoFull = loadImg('assets/perso-complet.png'), logoEDLC = loadImg('assets/logo-edlc.png');
 const EDLC_RATIO = 416 / 1079;
+const LOGO_W = 1200;                     // logo carré
+const CUT = { x: 214, y: 255 };          // position du personnage découpé dans le logo
 function drawEDLC(cx, cy, w, alpha = 1) { if (alpha <= 0) return; ctx.save(); ctx.globalAlpha *= alpha; const h = w * EDLC_RATIO; ctx.drawImage(logoEDLC, cx - w / 2, cy - h / 2, w, h); ctx.restore(); }
 
 function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
@@ -197,16 +199,19 @@ function flightCtrl(a, b) { return [Math.min(a[0], b[0]) - 120, (a[1] + b[1]) / 
 
 /* ===================== PERSONNAGE (issu du logo) =====================
    Haut du corps = découpe du logo ; jambes redessinées pour la marche. */
-const PERSO = { w: 481, h: 636, hipY: 350, hipBack: 205, hipFront: 285, leg: 250 };
+const PERSO = { w: 517, h: 683, hipY: 400, hipBack: 212, hipFront: 318, leg: 236 };
 function drawLeg(angle, front) {
   ctx.save(); ctx.translate(front ? PERSO.hipFront : PERSO.hipBack, PERSO.hipY); ctx.rotate(angle);
-  ctx.fillStyle = front ? C.pants : '#0b1449';
-  ctx.beginPath();
-  ctx.moveTo(-50, -10); ctx.lineTo(50, -10); ctx.lineTo(38, PERSO.leg); ctx.lineTo(-36, PERSO.leg); ctx.closePath(); ctx.fill();
-  // chaussure
+  const leg = new Path2D();
+  leg.moveTo(-56, -10); leg.lineTo(56, -10); leg.lineTo(44, PERSO.leg); leg.lineTo(-42, PERSO.leg); leg.closePath();
+  const shoe = new Path2D(); shoe.roundRect(-40, -6, 112, 42, [10, 26, 14, 10]);
+  // liseré blanc (style « sticker » du logo)
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 12;
+  ctx.stroke(leg);
+  ctx.save(); ctx.translate(0, PERSO.leg); ctx.rotate(-angle * 0.8); ctx.stroke(shoe); ctx.restore();
+  ctx.fillStyle = front ? C.pants : C.pantsBack; ctx.fill(leg);
   ctx.fillStyle = C.shoe;
-  ctx.translate(0, PERSO.leg); ctx.rotate(-angle * 0.8);
-  roundRect(-40, -6, 115, 44, [10, 26, 14, 10]); ctx.fill();
+  ctx.translate(0, PERSO.leg); ctx.rotate(-angle * 0.8); ctx.fill(shoe);
   ctx.restore();
 }
 /* x, y = position des pieds ; h = hauteur en px ; phase = cycle de marche ; walking = 0..1 */
@@ -218,7 +223,7 @@ function drawPerso(x, y, h, phase, walking, dir = 1, alpha = 1) {
   ctx.save(); ctx.globalAlpha *= alpha;
   // ombre
   ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.32);
-  ctx.beginPath(); ctx.arc(0, 0, h * 0.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(18,25,82,.12)'; ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, h * 0.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(38,64,143,.12)'; ctx.fill(); ctx.restore();
   ctx.translate(x, y); ctx.scale(dir * s, s);
   ctx.translate(-PERSO.w / 2 - 15, -PERSO.h + bob);
   const tilt = walking * 0.04;
@@ -226,7 +231,7 @@ function drawPerso(x, y, h, phase, walking, dir = 1, alpha = 1) {
   drawLeg(-swing, false);
   drawLeg(swing, true);
   // haut du corps, léger balancement
-  ctx.save(); ctx.translate(250, PERSO.hipY); ctx.rotate(Math.sin(phase * 2) * 0.015 * walking); ctx.translate(-250, -PERSO.hipY);
+  ctx.save(); ctx.translate(PERSO.w * 0.52, PERSO.hipY); ctx.rotate(Math.sin(phase * 2) * 0.015 * walking); ctx.translate(-PERSO.w * 0.52, -PERSO.hipY);
   ctx.drawImage(persoTop, 0, 0);
   ctx.restore();
   ctx.restore();
@@ -313,8 +318,8 @@ function sceneHero(t) {
   if (t < T_POP) return;
   const fade = 1 - eInOut(prog(t, T_MAP - 0.7, 0.7));
   if (fade <= 0) return;
-  const L = logoRect(t), sc = L.size / 1200;
-  const h0 = 636 * sc, fx0 = L.x + 367 * sc + (481 / 2 + 15) * sc, fy0 = L.y + 278 * sc + h0;
+  const L = logoRect(t), sc = L.size / LOGO_W;
+  const h0 = PERSO.h * sc, fx0 = L.x + CUT.x * sc + (PERSO.w / 2 + 15) * sc, fy0 = L.y + CUT.y * sc + h0;
   let fx, fy, h, walk, staticA, dir = 1, phase;
   if (t < T_HOP) {                          // il se détache du logo (petit « pop »)
     const k = prog(t, T_POP + 0.45, T_HOP - T_POP - 0.45);
@@ -331,13 +336,13 @@ function sceneHero(t) {
   const kr = prog(t, T_LAND - 0.2, 0.4);
   if (kr > 0) {
     ctx.save(); ctx.globalAlpha *= kr;
-    ctx.setLineDash([2, 18]); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(18,25,82,.25)';
+    ctx.setLineDash([2, 18]); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(38,64,143,.25)';
     ctx.beginPath(); ctx.moveTo(0, ROAD_Y + 6); ctx.lineTo(Math.min(W, fx), ROAD_Y + 6); ctx.stroke(); ctx.restore();
   }
   if (staticA > 0) {
-    const s2 = h / 636;
+    const s2 = h / PERSO.h;
     ctx.save(); ctx.globalAlpha *= staticA; ctx.translate(fx, 0); ctx.scale(dir, 1); ctx.translate(-fx, 0);
-    ctx.drawImage(persoFull, fx - (481 / 2 + 15) * s2, fy - h, 481 * s2, 636 * s2); ctx.restore();
+    ctx.drawImage(persoFull, fx - (PERSO.w / 2 + 15) * s2, fy - h, PERSO.w * s2, PERSO.h * s2); ctx.restore();
   }
   if (staticA < 1) {
     ctx.save(); ctx.translate(fx, 0); ctx.scale(Math.abs(dir) < 0.05 ? 0.05 * Math.sign(dir || 1) : dir, 1); ctx.translate(-fx, 0);
@@ -392,7 +397,7 @@ function sceneMap(t) {
     ctx.save(); ctx.globalAlpha *= Math.sin(k * Math.PI) * 0.5; ctx.fillStyle = C.orange; s.deps.forEach(d => ctx.fill(PATHS[d])); ctx.restore(); } } });
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
   for (const code in PATHS) ctx.stroke(PATHS[code]);
-  ctx.strokeStyle = 'rgba(18,25,82,.16)'; ctx.lineWidth = 0.7;
+  ctx.strokeStyle = 'rgba(38,64,143,.16)'; ctx.lineWidth = 0.7;
   for (const code in PATHS) ctx.stroke(PATHS[code]);
 
   // traces du chemin (les anciens tronçons s'estompent)
@@ -444,7 +449,7 @@ function sceneMap(t) {
     const hh = s.inRE ? hRE : hAt(s.xy[1]);
     let x = clamp(s.xy[0] - pw / 2, 14, W - pw - 14), y = s.xy[1] - hh - 22 - ph - (1 - eOut(kin)) * 10;
     if (y < 175) y = s.xy[1] + 16;
-    ctx.shadowColor = 'rgba(18,25,82,.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.shadowColor = 'rgba(38,64,143,.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
     roundRect(x, y, pw, ph, ph / 2); ctx.fillStyle = C.navy; ctx.fill();
     ctx.shadowColor = 'transparent';
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -456,7 +461,7 @@ function sceneMap(t) {
   // ---- bandeau haut (hors zoom) ----
   ctx.save(); ctx.globalAlpha = eOut(a) * (1 - eInOut(out));
   const hy = 26 - (1 - eOut(a)) * 30 - OY * 0.75;
-  ctx.drawImage(logo, 22, hy - 6, 150, 150);
+  ctx.drawImage(picto, 30, hy + 2, 132, 132 * picto.height / picto.width);
   ctx.textAlign = 'left';
   // carte "étape en cours"
   const arrived = STEPS.filter(s => t >= s.arrive);
@@ -497,7 +502,6 @@ function sceneMap(t) {
   ctx.restore();
 }
 
-const SITE = 'entrepreneursdelacite.org';
 function sceneOutro(t) {
   const a = prog(t, T_OUTRO + 0.3, 0.6);
   if (a <= 0) return;
@@ -520,24 +524,22 @@ function sceneOutro(t) {
   textCenter('La prévention des risques,', W / 2, 482 + (1 - k3) * 10, "600 34px 'Open Sans'", C.navy, k3);
   textCenter('avant tout un sujet de terrain.', W / 2, 527 + (1 - k3) * 10, "600 34px 'Open Sans'", C.navy, k3);
   // appel à l'action
-  const k4 = eOut(prog(t, T0 + 2.4, 0.7));
-  textCenter('Vous accompagnez des créateurs d\u2019entreprise\u00a0?', W / 2, 630 + (1 - k4) * 10, '700 33px Poppins', C.navy, k4);
-  const k5 = eOut(prog(t, T0 + 2.9, 0.6));
+  const k5 = eOut(prog(t, T0 + 2.5, 0.6));
   if (k5 > 0) {
     ctx.save(); ctx.globalAlpha *= k5;
-    ctx.font = '700 30px Poppins';
-    const lbl = 'Rencontrons-nous \u2192 ' + SITE, bw = ctx.measureText(lbl).width + 64, bx = (W - bw) / 2, by = 680;
+    ctx.font = '700 34px Poppins';
+    const lbl = 'La prochaine étape est peut-être chez vous\u00a0?', bw = ctx.measureText(lbl).width + 72, bx = (W - bw) / 2, by = 618;
     const sc = 0.9 + 0.1 * eBack(k5);
-    ctx.translate(W / 2, by + 32); ctx.scale(sc, sc); ctx.translate(-W / 2, -(by + 32));
-    roundRect(bx, by, bw, 64, 32); ctx.fillStyle = C.red; ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, W / 2, by + 34);
+    ctx.translate(W / 2, by + 38); ctx.scale(sc, sc); ctx.translate(-W / 2, -(by + 38));
+    roundRect(bx, by, bw, 76, 38); ctx.fillStyle = C.red; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, W / 2, by + 40);
     ctx.restore();
   }
   // logos côte à côte
   const k6 = eOut(prog(t, T0 + 3.5, 0.8));
   ctx.save(); ctx.globalAlpha = k6;
   ctx.drawImage(logo, W / 2 - 280 - 100, 790 + (1 - k6) * 12, 200, 200);
-  ctx.fillStyle = 'rgba(18,25,82,.18)'; ctx.fillRect(W / 2 - 60, 830, 2, 120);
+  ctx.fillStyle = 'rgba(38,64,143,.18)'; ctx.fillRect(W / 2 - 60, 830, 2, 120);
   ctx.restore();
   drawEDLC(W / 2 + 175, 890 + (1 - k6) * 12, 300, k6);
   ctx.restore();
@@ -560,7 +562,7 @@ const imgReady = i => new Promise(r => i.complete ? r() : (i.onload = r));
 window.ready = Promise.all([
   ...['600', '700', '800'].map(w => document.fonts.load(w + ' 20px Poppins')),
   ...['400', '600', '700'].map(w => document.fonts.load(w + " 20px 'Open Sans'")),
-  imgReady(logo), imgReady(persoTop), imgReady(persoFull), imgReady(logoEDLC),
+  imgReady(logo), imgReady(picto), imgReady(persoTop), imgReady(persoFull), imgReady(logoEDLC),
 ]);
 
 let startAt = null;
