@@ -200,7 +200,7 @@ function flightCtrl(a, b) { return [Math.min(a[0], b[0]) - 120, (a[1] + b[1]) / 
 
 /* ===================== PERSONNAGE (issu du logo) =====================
    Haut du corps = découpe du logo ; jambes redessinées pour la marche. */
-const PERSO = { w: 533, h: 683, hipY: 400, hipBack: 220, hipFront: 306, leg: 245 };
+const PERSO = { w: 533, h: 683, hipY: 372, hipBack: 222, hipFront: 304, leg: 273 };
 function drawLeg(angle, front) {
   ctx.save(); ctx.translate(front ? PERSO.hipFront : PERSO.hipBack, PERSO.hipY); ctx.rotate(angle);
   ctx.fillStyle = front ? C.pants : C.pantsBack;
@@ -403,7 +403,7 @@ function sceneMap(t) {
   const cur = STEPS.filter(s => t >= s.start).length - 1;
   STEPS.forEach((s, i) => {
     const k = eInOut(prog(t, s.start, s.travel));
-    if (k <= 0) return;
+    if (k <= 0 || i === 0) return;   // pas de trait avant la première étape
     const age = cur - i;
     ctx.save();
     ctx.globalAlpha *= age <= 0 ? 0.9 : Math.max(s.flight ? 0.08 : 0.16, 0.6 - age * 0.12);
@@ -519,8 +519,8 @@ function sceneOutro(t) {
   stat(W / 2 - 150, 300, String(NB_ETAPES), 'INTERVENTIONS', 0.7, C.navy);
   stat(W / 2 + 150, 300, String(NB_TERR), 'TERRITOIRES', 0.9, C.red);
   const k3 = eOut(prog(t, T0 + 1.5, 0.7));
-  textCenter('La prévention des risques,', W / 2, 482 + (1 - k3) * 10, "700 34px 'Open Sans'", C.navy, k3);
-  textCenter('avant tout un sujet de terrain.', W / 2, 527 + (1 - k3) * 10, "700 34px 'Open Sans'", C.navy, k3);
+  textCenter('La prévention des risques,', W / 2, 482 + (1 - k3) * 10, "800 34px 'Open Sans'", C.navy, k3);
+  textCenter('c\u2019est avant tout un sujet de terrain.', W / 2, 527 + (1 - k3) * 10, "800 34px 'Open Sans'", C.navy, k3);
   // appel à l'action
   const k5 = eOut(prog(t, T0 + 2.5, 0.6));
   if (k5 > 0) {
