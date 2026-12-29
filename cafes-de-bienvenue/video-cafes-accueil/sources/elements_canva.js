@@ -2,7 +2,7 @@
 // node elements_canva.js <dossier de sortie>  ->  *.webm + boites.json
 const {chromium}=require('playwright'),{spawn,execFileSync}=require('child_process'),fs=require('fs'),d=__dirname,o=process.argv[2],F=30;
 // scène : [début dans video.html, durée, décalage, couleur d'où part le cercle]
-const C=[[0,3,0,'#fff'],[3,3.6,0,'#fff'],[6.6,6,0,'#26408F'],[12,6,.4,null],[18,6,0,'#26408F'],[24,6,.4,null],[30,5.4,0,'#26408F'],[35.4,6,.3,null]];
+const C=[[0,3,0,null],[3,3.6,0,'#fff'],[6.6,6,0,'#26408F'],[12,6,.4,null],[18,6,0,'#26408F'],[24,6,.4,null],[30,5.4,0,'#26408F'],[35.4,6,.3,null]];
 const B={bleu:[356,678,263,402],jaune:[487,730,244,350],vert:[713,666,264,414],orange:[850,627,477,453],rose:[1080,656,222,424],rouge:[1296,627,261,453]};
 const J=[];const add=(nom,sc,mode,fin,box)=>J.push({nom,sc,mode,fin,box});
 C.forEach((c,i)=>add('s'+(i+1)+'_transition',i,['tr'],.8,[0,0,1920,1080]));
