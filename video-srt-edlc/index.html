@@ -518,10 +518,9 @@ function card(x, y, w, h, k, bar, big, bigCol, small) {
   ctx.save(); ctx.globalAlpha *= clamp(k * 2); ctx.translate(x + w / 2, y + h / 2); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2);
   ctx.shadowColor = 'rgba(10,20,70,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
   roundRect(0, 0, w, h, 26); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent';
-  roundRect(34, 34, 56, 9, 4.5); ctx.fillStyle = bar; ctx.fill();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.font = '800 112px Poppins'; ctx.fillStyle = bigCol; ctx.fillText(big, 30, 168);
-  ctx.font = "800 26px 'Open Sans'"; ctx.fillStyle = C.navy; ctx.fillText(small, 34, h - 34);
+  ctx.font = '800 112px Poppins'; ctx.fillStyle = bigCol; ctx.fillText(big, 30, 128);
+  ctx.font = "800 26px 'Open Sans'"; ctx.fillStyle = C.navy; ctx.fillText(small, 34, h - 30);
   ctx.restore();
 }
 function sceneOutro(t) {
@@ -539,8 +538,8 @@ function sceneOutro(t) {
     const k1 = up(0.6);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 70, W, 90); ctx.clip();
     textCenter('Depuis janvier 2026', W / 2, 115 + (1 - k1) * 90, '800 56px Poppins', '#fff'); ctx.restore();
-    card(W / 2 - 340, 220, 320, 250, prog(t, T0 + 1.0, 0.55), C.yellow, String(NB_ETAPES), C.navy, 'interventions');
-    card(W / 2 + 20, 220, 320, 250, prog(t, T0 + 1.25, 0.55), C.red, String(NB_TERR), C.red, 'territoires');
+    card(W / 2 - 340, 250, 320, 196, prog(t, T0 + 1.0, 0.55), C.yellow, String(NB_ETAPES), C.navy, 'interventions');
+    card(W / 2 + 20, 250, 320, 196, prog(t, T0 + 1.25, 0.55), C.red, String(NB_TERR), C.red, 'territoires');
     const k3 = up(2.0), k4 = up(2.25);
     slideText('La prévention des risques,', 600, k3, '800 44px Poppins', '#fff');
     slideText('c\u2019est avant tout un sujet de terrain.', 664, k4, '800 44px Poppins', C.yellow);
@@ -561,15 +560,15 @@ function sceneOutro(t) {
     fillBg('#fff');
     const up = (d, dur = 0.6) => eOut(prog(t, T1 + d, dur));
     const k1 = up(0.45), k2 = up(0.7);
-    slideText('La prochaine étape', 150, k1, '800 66px Poppins', C.navy);
-    slideText('est peut-être chez vous\u00a0?', 232, k2, '800 66px Poppins', C.navy);
     // logo SRT seul, en grand
     const kl = prog(t, T1 + 0.9, 0.9);
     if (kl > 0) {
       const sz = 640 * (0.7 + 0.3 * eBack(kl));
       ctx.save(); ctx.globalAlpha *= clamp(kl * 2);
-      ctx.drawImage(logo, W / 2 - sz / 2, 640 - sz / 2, sz, sz); ctx.restore();
+      ctx.drawImage(logo, W / 2 - sz / 2, 633 - sz / 2, sz, sz); ctx.restore();
     }
+    slideText('La prochaine étape', 227, k1, '800 66px Poppins', C.navy);
+    slideText('est peut-être chez vous\u00a0!', 309, k2, '800 66px Poppins', C.navy);
     ctx.restore();
   }
   ctx.restore();
