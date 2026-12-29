@@ -15,5 +15,7 @@ for i in range(6):
     q,_=nd.label((L==i)&vis); z=np.bincount(q.ravel()); big|=(q>0)&(z[q]>6000)
 I=nd.distance_transform_edt(~big,return_distances=False,return_indices=True); small=vis&~big; L=np.where(small,L[tuple(I)],L)
 rc=small&~dark; a[rc,:3]=C[L[rc]]
+# œil gauche du personnage vert (absent de l'illustration d'origine) : copie de l'œil droit
+a[304-9:304+9,1023-8:1023+8]=a[276-9:276+9,1100-8:1100+8].copy(); L[290:320,1010:1036]=names.index('vert')
 for i,n in enumerate(names):
     o=a.copy(); o[L!=i]=0; Image.fromarray(o.astype('uint8')).save(f'perso_{n}.png')
