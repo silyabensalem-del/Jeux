@@ -519,12 +519,14 @@ function statRound(cx, cy, r, k, big, bigCol, small) {
   ctx.save(); ctx.globalAlpha *= clamp(k * 2); ctx.translate(cx, cy); ctx.scale(sc, sc);
   ctx.shadowColor = 'rgba(10,20,70,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
   ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent';
-  // chiffre centré exactement (d'après la hauteur réelle des glyphes)
-  ctx.font = '800 112px Poppins'; ctx.fillStyle = bigCol; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const m = ctx.measureText(big);
-  ctx.fillText(big, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-  // intitulé sous le rond
-  textCenter(small, 0, r + 42, "800 26px 'Open Sans'", '#fff');
+  // chiffre + intitulé, le bloc est centré exactement dans le rond (hauteur réelle des glyphes)
+  ctx.fillStyle = bigCol; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '800 104px Poppins'; const mb = ctx.measureText(big);
+  ctx.font = "800 22px 'Open Sans'"; const ms = ctx.measureText(small);
+  const hb = mb.actualBoundingBoxAscent, hs = ms.actualBoundingBoxAscent, gap = 18;
+  const top = -(hb + gap + hs) / 2;
+  ctx.font = '800 104px Poppins'; ctx.fillText(big, 0, top + hb);
+  ctx.font = "800 22px 'Open Sans'"; ctx.fillText(small, 0, top + hb + gap + hs);
   ctx.restore();
 }
 function sceneOutro(t) {
@@ -542,8 +544,8 @@ function sceneOutro(t) {
     const k1 = up(0.6);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 70, W, 90); ctx.clip();
     textCenter('Depuis janvier 2026', W / 2, 115 + (1 - k1) * 90, '800 56px Poppins', '#fff'); ctx.restore();
-    statRound(W / 2 - 165, 315, 120, prog(t, T0 + 1.0, 0.55), String(NB_ETAPES), C.red, 'INTERVENTIONS');
-    statRound(W / 2 + 165, 315, 120, prog(t, T0 + 1.25, 0.55), String(NB_TERR), C.red, 'TERRITOIRES');
+    statRound(W / 2 - 160, 335, 130, prog(t, T0 + 1.0, 0.55), String(NB_ETAPES), C.red, 'INTERVENTIONS');
+    statRound(W / 2 + 160, 335, 130, prog(t, T0 + 1.25, 0.55), String(NB_TERR), C.red, 'TERRITOIRES');
     const k3 = up(2.0), k4 = up(2.25);
     slideText('La prévention des risques,', 600, k3, '800 44px Poppins', '#fff');
     slideText('c\u2019est avant tout un sujet de terrain.', 664, k4, '800 44px Poppins', '#fff');
