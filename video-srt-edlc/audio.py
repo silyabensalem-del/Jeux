@@ -114,6 +114,14 @@ add(sfx, cues['pop'] + 0.45, np.sin(2 * np.pi * (400 + 900 * tt) * tt) * np.exp(
 n = int(0.25 * SR); tt = np.arange(n) / SR
 add(sfx, cues['land'], np.sin(2 * np.pi * 110 * tt) * np.exp(-tt * 18), 0.25)
 
+for tw in cues.get('wipes', []):  # transitions en cercle : « whoosh » montant
+    n = int(0.7 * SR); tt = np.arange(n) / SR
+    noise = highpass(lowpass(rng.standard_normal(n), 2500), 300)
+    shape = np.sin(np.pi * np.clip(tt / 0.7, 0, 1)) ** 2
+    add(sfx, max(0, tw - 0.1), noise * shape, 0.06)
+for i, tp in enumerate(cues.get('outroPops', [])):  # cartes et épingle de fin
+    pop(tp, 40 + i * 3, 0.1)
+
 mix = pad + arp + bass + hats + sfx
 # fondus début / fin
 fade_in = np.clip(t_all / 0.3, 0, 1); fade_out = np.clip((DUR - t_all) / 1.8, 0, 1)
