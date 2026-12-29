@@ -63,7 +63,7 @@ const STEPS = [
   { lieu: 'Charleville-Mézières', sub: 'Ardennes', deps: ['08'], pins: [R.charleville] },
   { lieu: 'Étang-Salé', sub: 'La Réunion', lieuCompte: 'La Réunion', deps: ['974'], pins: [R.etangSale] },
   { lieu: 'Bordeaux', sub: 'Gironde', deps: ['33'], pins: [R.bordeaux] },
-  { lieu: 'Centre-Val de Loire', sub: 'Région', deps: ['37', '41', '28', '36', '18'], pins: [[1.33, 47.59], [0.69, 47.39], [1.49, 48.45], [1.69, 46.81], [2.40, 47.08]] },
+  { lieu: 'Centre-Val de Loire', sub: '', deps: ['37', '41', '28', '36', '18'], pins: [[1.33, 47.59], [0.69, 47.39], [1.49, 48.45], [1.69, 46.81], [2.40, 47.08]] },
   { lieu: 'Dunkerque', sub: 'Nord · Hauts-de-France', deps: ['59'], pins: [[2.38, 51.03]] },
   { lieu: 'Lyon', sub: 'Rhône', deps: ['69'], pins: [R.lyon] },
   { lieu: 'Givors', sub: 'Rhône', deps: ['69'], pins: [R.givors] },
@@ -187,7 +187,7 @@ function drawPin(x, y, k, color = C.navy, scale = 1) {
 }
 function ripple(x, y, k) {
   if (k <= 0 || k >= 1) return;
-  ctx.save(); ctx.globalAlpha = (1 - k) * .7; ctx.strokeStyle = C.orange; ctx.lineWidth = 3;
+  ctx.save(); ctx.globalAlpha = (1 - k) * .7; ctx.strokeStyle = C.navy; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(x, y, 6 + k * 38, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
 function ctrl(a, b) {
@@ -397,7 +397,7 @@ function sceneMap(t) {
   }));
   // revisite : petit flash
   STEPS.forEach(s => { if (!s.newDeps.length) { const k = prog(t, s.arrive, 0.6); if (k > 0 && k < 1) {
-    ctx.save(); ctx.globalAlpha *= Math.sin(k * Math.PI) * 0.5; ctx.fillStyle = C.orange; s.deps.forEach(d => ctx.fill(PATHS[d])); ctx.restore(); } } });
+    ctx.save(); ctx.globalAlpha *= Math.sin(k * Math.PI) * 0.35; ctx.fillStyle = C.navy; s.deps.forEach(d => ctx.fill(PATHS[d])); ctx.restore(); } } });
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
   for (const code in PATHS) ctx.stroke(PATHS[code]);
   ctx.strokeStyle = 'rgba(38,64,143,.16)'; ctx.lineWidth = 0.7;
@@ -426,7 +426,7 @@ function sceneMap(t) {
   STEPS.forEach(s => s.pinXY.forEach((p, j) => {
     const b = s.arrive + j * 0.12;
     ripple(p[0], p[1], prog(t, b + 0.15, 0.7));
-    drawPin(p[0], p[1], prog(t, b, 0.45), s.newDeps.length ? C.navy : C.orange);
+    drawPin(p[0], p[1], prog(t, b, 0.45), C.navy);
   }));
 
   // personnage / avion
@@ -479,7 +479,7 @@ function sceneMap(t) {
     ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(num, x0 + 14, y0 + 25);
     // nom + région sur la même ligne (taille ajustée si trop long)
     const maxW = W - 40 - (x0 + nw + 16);
-    let fs = 32, sub = '  ·  ' + last.sub, wl, ws;
+    let fs = 32, sub = last.sub ? '  ·  ' + last.sub : '', wl, ws;
     do { ctx.font = `800 ${fs}px Poppins`; wl = ctx.measureText(last.lieu).width;
          ctx.font = `700 ${Math.round(fs * 0.72)}px 'Open Sans'`; ws = ctx.measureText(sub).width; fs--; }
     while (wl + ws > maxW && fs > 20);
