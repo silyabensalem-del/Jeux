@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const H=process.argv[2],b=await chromium.launch();let p=await b.newPage({viewport:{width:2524,height:936}});
+await p.setContent('<style>body{margin:0}svg{display:block;width:100vw}</style>'+fs.readFileSync(H+'/personnages.svg','utf8'));await p.screenshot({path:H+'/../logos/personnages.png',omitBackground:true});
+p=await b.newPage();await p.goto('file://'+H+'/import_canva.html');await p.evaluate(()=>document.fonts.ready);await p.pdf({path:H+'/import_canva.pdf',width:'2000px',height:'2000px',printBackground:true});await b.close()})()
