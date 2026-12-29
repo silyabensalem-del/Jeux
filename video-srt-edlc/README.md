@@ -9,9 +9,9 @@
 Aperçu dans le navigateur : `index.html` (ou `index.html?format=4x5`).
 
 ## Déroulé
-1. **Accroche** (0–2 s) : « 42 interventions. 32 territoires. 1 défi. »
+1. **Accroche** (0–2 s) : « 42 interventions. 32 territoires. 1 projet. »
 2. **Logo SRT + logo EDLC**, puis le personnage sort du logo et part marcher
-3. **Le défi** : titre (Poppins) + texte rouge (Open Sans), le personnage traverse l'écran
+3. **Le projet** : titre (Poppins) + texte rouge (Open Sans), le personnage traverse l'écran
 4. **Carte** : 42 interventions dans l'ordre chronologique (compteur de lieux différents : Étang-Salé compte comme La Réunion), rythme posé puis légèrement accéléré ; nouveaux départements en rouge, retours signalés par une épingle bleue (« 2e fois »… comptés par territoire) ; vols vers / depuis La Réunion
 5. **Conclusion** : fond bleu (transition en cercle) avec les chiffres dans des ronds (comme les compteurs de la carte) et « La prévention des risques, c’est avant tout un sujet de terrain. », puis écran blanc « La prochaine étape est peut-être chez vous ! » avec le logo SRT seul, en grand
 
