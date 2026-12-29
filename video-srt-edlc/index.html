@@ -512,6 +512,17 @@ function slideText(str, y, k, font, col) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, y - 40, W, 80); ctx.clip();
   textCenter(str, W / 2, y + (1 - k) * 80, font, col); ctx.restore();
 }
+/* Centrage optique : décalage entre le centre du cadre du texte et son centre de masse
+   (un « 4 » pèse à droite : centré au cadre, il paraît décalé). */
+const _opt = {};
+function opticalDx(str, font) {
+  const key = font + '|' + str; if (key in _opt) return _opt[key];
+  const c = document.createElement('canvas'); c.width = 600; c.height = 300; const g = c.getContext('2d');
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(str, 300, 150);
+  const d = g.getImageData(0, 0, 600, 300).data; let sx = 0, sw = 0, x0 = 600, x1 = 0;
+  for (let y = 0; y < 300; y++) for (let x = 0; x < 600; x++) { const w = d[(y * 600 + x) * 4 + 3]; if (w > 0) { sx += x * w; sw += w; if (x < x0) x0 = x; if (x > x1) x1 = x; } }
+  return (_opt[key] = sw ? (x0 + x1) / 2 - sx / sw : 0);
+}
 // chiffre dans un rond blanc (même forme que les compteurs de la carte)
 function statRound(cx, cy, r, k, big, bigCol, small) {
   if (k <= 0) return;
@@ -525,7 +536,7 @@ function statRound(cx, cy, r, k, big, bigCol, small) {
   ctx.font = "800 22px 'Open Sans'"; const ms = ctx.measureText(small);
   const hb = mb.actualBoundingBoxAscent, hs = ms.actualBoundingBoxAscent, gap = 18;
   const top = -(hb + gap + hs) / 2;
-  ctx.font = '800 104px Poppins'; ctx.fillText(big, 0, top + hb);
+  ctx.font = '800 104px Poppins'; ctx.fillText(big, opticalDx(big, '800 104px Poppins'), top + hb);
   ctx.font = "800 22px 'Open Sans'"; ctx.fillText(small, 0, top + hb + gap + hs);
   ctx.restore();
 }
