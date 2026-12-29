@@ -1,0 +1,9 @@
+// node rendu.js            -> vidéo complète ; node rendu.js planche -> images de contrôle
+const {chromium}=require('playwright'),fs=require('fs'),{spawn,execFileSync}=require('child_process');const d=__dirname,FPS=30,D=42,W=4;
+(async()=>{const b=await chromium.launch();const open=async()=>{const p=await b.newPage({viewport:{width:1920,height:1080}});await p.goto('file://'+d+'/video.html');await p.evaluate(()=>document.fonts.ready);await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));await p.evaluate(()=>frame(8));await p.waitForTimeout(500);return p};
+if(process.argv[2]=='planche'){const p=await open(),o=process.argv[3];let i=0;for(const t of process.argv.slice(4)){await p.evaluate(t=>frame(t),+t);await p.screenshot({path:`${o}/v${String(i++).padStart(2,'0')}.png`})}await b.close();return}
+const tmp=process.argv[2],n=FPS*D;await Promise.all([...Array(W).keys()].map(async w=>{const p=await open(),a=Math.floor(n*w/W),z=Math.floor(n*(w+1)/W);const f=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',''+FPS,'-c:v','mjpeg','-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p',`${tmp}/seg${w}.mp4`],{stdio:['pipe','inherit','inherit']});
+for(let i=a;i<z;i++){await p.evaluate(t=>frame(t),i/FPS);if(!f.stdin.write(await p.screenshot({type:'jpeg',quality:96})))await new Promise(r=>f.stdin.once('drain',r))}f.stdin.end();await new Promise(r=>f.on('close',r))}));await b.close();
+fs.writeFileSync(tmp+'/l.txt',[...Array(W).keys()].map(w=>`file 'seg${w}.mp4'`).join('\n'));execFileSync('python3',[d+'/musique.py',''+D,tmp+'/m.wav']);
+const v=d+'/../Video_Cafes_Accueil_EDLC';execFileSync('ffmpeg',['-y','-loglevel','error','-f','concat','-i',tmp+'/l.txt','-c','copy','-movflags','+faststart',v+'_sans_son.mp4']);
+execFileSync('ffmpeg',['-y','-loglevel','error','-i',v+'_sans_son.mp4','-i',tmp+'/m.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',v+'.mp4'])})()
