@@ -3,17 +3,17 @@
 ## Fichiers finaux
 | Fichier | Format | Usage conseillé |
 |---|---|---|
-| `SRT-EDLC-sur-la-route-des-territoires-1x1.mp4` | 1080×1080 (carré), ~66 s, son | post LinkedIn standard |
-| `SRT-EDLC-sur-la-route-des-territoires-4x5.mp4` | 1080×1350 (4:5), ~66 s, son | prend plus de place dans le fil mobile |
+| `SRT-EDLC-sur-la-route-des-territoires-1x1.mp4` | 1080×1080 (carré), ~65 s, son | post LinkedIn standard |
+| `SRT-EDLC-sur-la-route-des-territoires-4x5.mp4` | 1080×1350 (4:5), ~65 s, son | prend plus de place dans le fil mobile |
 
 Aperçu dans le navigateur : `index.html` (ou `index.html?format=4x5`).
 
 ## Déroulé
-1. **Accroche** sur fond rouge plein (0–2 s), transition en cercle vers le logo ; accroche : « 42 interventions. 32 territoires. 1 défi. »
+1. **Accroche** (0–2 s) : « 42 interventions. 32 territoires. 1 défi. »
 2. **Logo SRT + logo EDLC**, puis le personnage sort du logo et part marcher
 3. **Le défi** : titre (Poppins) + texte rouge (Open Sans), le personnage traverse l'écran
 4. **Carte** : 42 interventions dans l'ordre chronologique (compteur de lieux différents : Étang-Salé compte comme La Réunion), rythme posé puis légèrement accéléré ; nouveaux départements en rouge, retours en orange (« 2e fois »… comptés par territoire) ; vols vers / depuis La Réunion
-5. **Conclusion** en deux écrans (style des vidéos EDLC, transitions en cercle) : fond bleu avec les chiffres en cartes et « La prévention des risques, c’est avant tout un sujet de terrain. », puis fond blanc « La prochaine étape est peut-être chez vous ? », le personnage arrive en marchant, logos
+5. **Conclusion** : fond bleu (transition en cercle) avec les chiffres en cartes et « La prévention des risques, c’est avant tout un sujet de terrain. », puis écran blanc « La prochaine étape est peut-être chez vous ? » avec le logo SRT seul, en grand
 
 ## Modifier
 - Étapes : tableau `STEPS` dans `index.html`

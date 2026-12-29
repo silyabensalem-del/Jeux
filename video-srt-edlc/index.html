@@ -144,7 +144,7 @@ STEPS.forEach((s, i) => {
   prevXY = s.xy; prevRE = s.inRE;
 });
 const T_OUTRO = tc + 1.0;
-const DURATION = T_OUTRO + 10.4;
+const DURATION = T_OUTRO + 9.6;
 window.DURATION = DURATION;
 const NB_ETAPES = STEPS.length, NB_TERR = seenPlaces.size; // interventions / lieux différents
 
@@ -252,26 +252,20 @@ function circleK(t, t0, d = 0.65) { const k = prog(t, t0, d); return k * k * (3 
 function fillBg(col) { ctx.fillStyle = col; ctx.fillRect(0, -OY, W, HC); }
 
 function sceneHook(t) {
-  const wipe = circleK(t, T_HOOK_OUT, 0.6);
-  if (wipe >= 1) return;
-  ctx.save();
-  if (wipe > 0) {   // le fond blanc de la scène suivante s'ouvre au centre
-    ctx.beginPath(); ctx.rect(0, -OY, W, HC); ctx.arc(W / 2, H / 2, wipe * R_MAX, 0, Math.PI * 2); ctx.clip('evenodd');
-  }
-  fillBg(C.red);
+  const out = eInOut(prog(t, T_HOOK_OUT, 0.4));
+  if (out >= 1) return;
   const lines = [[String(NB_ETAPES), ' interventions.'], [String(NB_TERR), ' territoires.'], ['1', ' défi.']];
+  ctx.save(); ctx.globalAlpha = 1 - out;
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   lines.forEach(([num, txt], i) => {
-    const k = eOut(prog(t, 0.1 + i * 0.38, 0.5));
+    const k = eOut(prog(t, i * 0.38, 0.45));
     if (k <= 0) return;
     ctx.font = '800 92px Poppins';
     const wn = ctx.measureText(num).width, wt = ctx.measureText(txt).width;
-    const x = (W - wn - wt) / 2, y = 400 + i * 120;
-    // le texte monte depuis une fente (masque)
-    ctx.save(); ctx.beginPath(); ctx.rect(0, y - 62, W, 124); ctx.clip();
-    ctx.translate(0, (1 - k) * 110);
-    ctx.fillStyle = C.yellow; ctx.fillText(num, x, y);
-    ctx.fillStyle = '#fff'; ctx.fillText(txt, x + wn, y);
+    const x = (W - wn - wt) / 2, y = 400 + i * 120 + (1 - k) * 26 - out * 30;
+    ctx.save(); ctx.globalAlpha *= k;
+    ctx.fillStyle = C.red; ctx.fillText(num, x, y);
+    ctx.fillStyle = C.navy; ctx.fillText(txt, x + wn, y);
     ctx.restore();
   });
   ctx.restore();
@@ -567,24 +561,15 @@ function sceneOutro(t) {
     fillBg('#fff');
     const up = (d, dur = 0.6) => eOut(prog(t, T1 + d, dur));
     const k1 = up(0.45), k2 = up(0.7);
-    slideText('La prochaine étape', 130, k1, '800 66px Poppins', C.navy);
-    slideText('est peut-être chez vous\u00a0?', 212, k2, '800 66px Poppins', C.red);
-    // le personnage arrive en marchant et s'arrête au centre
-    const kw = prog(t, T1 + 0.5, 2.2), e = eOut(kw);
-    const kr = up(0.4, 0.5);
-    if (kr > 0) {
-      ctx.save(); ctx.globalAlpha *= kr; ctx.setLineDash([2, 18]); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(38,64,143,.25)';
-      ctx.beginPath(); ctx.moveTo(0, 668); ctx.lineTo(W, 668); ctx.stroke(); ctx.restore();
+    slideText('La prochaine étape', 150, k1, '800 66px Poppins', C.navy);
+    slideText('est peut-être chez vous\u00a0?', 232, k2, '800 66px Poppins', C.navy);
+    // logo SRT seul, en grand
+    const kl = prog(t, T1 + 0.9, 0.9);
+    if (kl > 0) {
+      const sz = 640 * (0.7 + 0.3 * eBack(kl));
+      ctx.save(); ctx.globalAlpha *= clamp(kl * 2);
+      ctx.drawImage(logo, W / 2 - sz / 2, 640 - sz / 2, sz, sz); ctx.restore();
     }
-    const walking = 1 - clamp((kw - 0.82) / 0.18);
-    drawPerso(mix(-140, W / 2, e), 662, 330, (t - T1) * 9, walking, 1, 1);
-    // logos
-    const k6 = up(2.4, 0.8);
-    ctx.save(); ctx.globalAlpha = k6;
-    ctx.drawImage(logo, W / 2 - 280 - 100, 760 + (1 - k6) * 16, 200, 200);
-    ctx.fillStyle = 'rgba(38,64,143,.18)'; ctx.fillRect(W / 2 - 60, 800, 2, 120);
-    ctx.restore();
-    drawEDLC(W / 2 + 175, 860 + (1 - k6) * 16, 300, k6);
     ctx.restore();
   }
   ctx.restore();
@@ -600,7 +585,7 @@ window.render = render;
 window.CUES = {
   duration: DURATION, hookLines: [0, 0.38, 0.76], logo: T_LOGO, pop: T_POP, hop: T_HOP, land: T_LAND,
   text: T_TEXT, map: T_MAP, outro: T_OUTRO,
-  wipes: [T_HOOK_OUT, T_OUTRO, T_OUTRO + 4.9],
+  wipes: [T_OUTRO, T_OUTRO + 4.9],
   outroPops: [T_OUTRO + 1.0, T_OUTRO + 1.25, T_OUTRO + 3.6],
   arrivals: STEPS.map(s => ({ t: s.arrive, n: s.n, nouveau: s.newDeps.length > 0, pins: s.pins.length })),
   flights: STEPS.filter(s => s.flight).map(s => ({ t: s.start, d: s.travel })),
