@@ -512,15 +512,15 @@ function slideText(str, y, k, font, col) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, y - 40, W, 80); ctx.clip();
   textCenter(str, W / 2, y + (1 - k) * 80, font, col); ctx.restore();
 }
-function card(x, y, w, h, k, bar, big, bigCol, small) {
+// chiffre dans un rond blanc (même forme que les compteurs de la carte)
+function statRound(cx, cy, r, k, big, bigCol, small) {
   if (k <= 0) return;
   const sc = 0.6 + 0.4 * eBack(k);
-  ctx.save(); ctx.globalAlpha *= clamp(k * 2); ctx.translate(x + w / 2, y + h / 2); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2);
+  ctx.save(); ctx.globalAlpha *= clamp(k * 2); ctx.translate(cx, cy); ctx.scale(sc, sc);
   ctx.shadowColor = 'rgba(10,20,70,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-  roundRect(0, 0, w, h, 26); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent';
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.font = '800 112px Poppins'; ctx.fillStyle = bigCol; ctx.fillText(big, 30, 128);
-  ctx.font = "800 26px 'Open Sans'"; ctx.fillStyle = C.navy; ctx.fillText(small, 34, h - 30);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent';
+  textCenter(big, 0, -14, '800 100px Poppins', bigCol);
+  textCenter(small, 0, 56, "800 21px 'Open Sans'", C.navy);
   ctx.restore();
 }
 function sceneOutro(t) {
@@ -538,8 +538,8 @@ function sceneOutro(t) {
     const k1 = up(0.6);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 70, W, 90); ctx.clip();
     textCenter('Depuis janvier 2026', W / 2, 115 + (1 - k1) * 90, '800 56px Poppins', '#fff'); ctx.restore();
-    card(W / 2 - 340, 250, 320, 196, prog(t, T0 + 1.0, 0.55), C.yellow, String(NB_ETAPES), C.navy, 'interventions');
-    card(W / 2 + 20, 250, 320, 196, prog(t, T0 + 1.25, 0.55), C.red, String(NB_TERR), C.red, 'territoires');
+    statRound(W / 2 - 165, 345, 135, prog(t, T0 + 1.0, 0.55), String(NB_ETAPES), C.navy, 'INTERVENTIONS');
+    statRound(W / 2 + 165, 345, 135, prog(t, T0 + 1.25, 0.55), String(NB_TERR), C.red, 'TERRITOIRES');
     const k3 = up(2.0), k4 = up(2.25);
     slideText('La prévention des risques,', 600, k3, '800 44px Poppins', '#fff');
     slideText('c\u2019est avant tout un sujet de terrain.', 664, k4, '800 44px Poppins', C.yellow);
@@ -565,10 +565,10 @@ function sceneOutro(t) {
     if (kl > 0) {
       const sz = 640 * (0.7 + 0.3 * eBack(kl));
       ctx.save(); ctx.globalAlpha *= clamp(kl * 2);
-      ctx.drawImage(logo, W / 2 - sz / 2, 633 - sz / 2, sz, sz); ctx.restore();
+      ctx.drawImage(logo, W / 2 - sz / 2, 610 - sz / 2, sz, sz); ctx.restore();
     }
-    slideText('La prochaine étape', 227, k1, '800 66px Poppins', C.navy);
-    slideText('est peut-être chez vous\u00a0!', 309, k2, '800 66px Poppins', C.navy);
+    slideText('La prochaine étape', 160, k1, '800 66px Poppins', C.navy);
+    slideText('est peut-être chez vous\u00a0!', 242, k2, '800 66px Poppins', C.navy);
     ctx.restore();
   }
   ctx.restore();
